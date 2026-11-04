@@ -16,6 +16,7 @@ flowchart LR
     MQ -.-> EXT
     EXT -.-> MQ
     MQ -.-> IDX
+    IDX -.-> MQ
 
     IDX -->|REST| EXT
     EXT --> SQLITE
