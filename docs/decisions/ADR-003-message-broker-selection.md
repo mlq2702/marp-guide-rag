@@ -7,6 +7,7 @@ We considered RabbitMQ, Apache Kafka and Redis Pub/Sub.
 
 DECISION:
 We selected RabbitMQ to manage asynchronous communication between our microservices.
+
 RATIONALE:
 RabbitMQ provides message queues, acknowledgements and flexible message routing without the additional complexity of Kafka, which is more suited to high-throughput event streaming.
 
