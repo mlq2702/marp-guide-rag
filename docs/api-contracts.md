@@ -1,1 +1,153 @@
-REST endpoints go here.
+# API CONTRACTS
+
+## INGESTION SERVICE API:
+
+POST /documents/discover
+
+Purpose: Manually trigger the discovery of MARP PDF sources.
+
+Request: No body.
+
+Response: 202 Accepted
+
+```json
+{
+  "job_id": "job-1",
+  "status": "accepted"
+}
+```
+
+GET /documents
+
+Purpose: Retrieve the list of discovered document sources and their current status.
+
+Response: 200 OK
+
+```json
+{
+  "documents": [
+    {
+      "document_id": "marp-001",
+      "title": "Academic Regulations",
+      "url": "https://example.com/regulations.pdf",
+      "status": "..."
+    }
+  ]
+}
+```
+
+NOTES:
+Discovery can also run automatically without calling the POST endpoint.
+These endpoints are not intended for the main pipeline.
+Possible document statuses will be defined during implementation.
+
+
+## EXTRACTION SERVICE API: 
+
+GET /documents/{document_id}/contents/{content_hash}/pages
+ 
+Purpose: Allow Indexing to retrieve extracted text and metadata for a specific PDF 
+ 
+- document_id: Unique identifier assigned by Ingestion.
+- content_hash: hash (to define) identifying the requested PDF content.
+  
+Response: 200 OK
+
+```json
+{
+  "document_id": "marp-001",
+  "content_hash": "abc123...",
+  "title": "Academic Regulations",
+  "url": "https://example.com/regulations.pdf",
+  "pages": [
+    {
+      "page_number": 1,
+      "text": "Extracted text from page 1..."
+    },
+    {
+      "page_number": 2,
+      "text": "Extracted text from page 2..."
+    }
+  ]
+}
+```
+Errors:
+
+404 Not Found: The document or requested content hash does not exist.
+
+
+## RETRIEVAL SERVICE API:
+
+POST /search
+
+Purpose: Allow Chat to retrieve the most relevant document chunks for a user query.
+
+Body:
+
+```json
+{
+  "query": "some question xd?",
+  "top_k": 5
+}
+```
+Response: 200 OK
+
+```json
+{
+  "results": [
+    {
+      "text": "Students must...",
+      "chunk_id": "...",
+      "score": 0.85,
+      "metadata": {
+        "document_id": "...",
+        "content_hash": "...",
+        "title": "Academic Regulations",
+        "page_number": 12,
+        "url": "https://example.com/regulations.pdf"
+      }
+    }
+  ]
+}
+```
+Errors:
+
+422 Unprocessable Content: Invalid query or parameters.
+
+
+## CHAT SERVICE API:
+
+POST /chat
+
+Purpose: Receive a user question, coordinate retrieval and LLM generation, and return an answer with source citations.
+
+Body:
+
+```json
+{
+  "message": "some question xd^2?"
+}
+```
+
+Response: 200 OK
+
+```json
+{
+  "answer": "According to the academic regulations...",
+  "citations": [
+    {
+      "title": "Academic Regulations",
+      "page_number": 12,
+      "url": "https://example.com/regulations.pdf"
+    }
+  ]
+}
+```
+
+Errors:
+
+422 Unprocessable Content: Invalid or empty message.
+503 Service Unavailable: Retrieval or the LLM provider is unavailable.
+
+
+
