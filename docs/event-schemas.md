@@ -1,0 +1,83 @@
+# EVENT SCHEMAS
+Note: RabbitMQ exchange names, routing keys, queues, and binding configurations will be defined during implementation.
+
+## DocumentDiscovered
+
+Publisher: Ingestion 
+
+Consumer: Extraction
+
+Purpose: Notify Extraction that a PDF source needs to be checked and processed.
+
+Example event:
+
+```json
+{
+  "eventType": "DocumentDiscovered",
+  "eventId": "evt-001",
+  "timestamp": "...",
+  "source": "ingestion",
+  "version": 1,
+  "payload": {
+    "document_id": "...",
+    "title": "Academic Stuff",
+    "url": "..."
+  }
+}
+```
+
+
+## DocumentExtracted
+
+Publisher: Extraction
+
+Consumer: Indexing
+
+Purpose: Notify Indexing that a document has been successfully extracted and its content is available through the Extraction REST API.
+
+Example event:
+
+```json
+{
+  "eventType": "DocumentExtracted",
+  "eventId": "evt-002",
+  "timestamp": "...",
+  "source": "extraction",
+  "version": 1,
+  "payload": {
+    "document_id": "...",
+    "content_hash": "...",
+    "title": "Academic Stuff"
+  }
+}
+```
+
+
+## ChunksIndexed
+
+Publisher: Indexing
+
+Consumer: None (currently).
+
+Purpose: Notify that a document version has been successfully indexed and its chunks are available for retrieval.
+
+Example event:
+
+```json
+{
+  "eventType": "ChunksIndexed",
+  "eventId": "evt-003",
+  "timestamp": "...",
+  "source": "indexing",
+  "version": 1,
+  "payload": {
+    "document_id": "...",
+    "content_hash": "...",
+    "chunk_count": 42
+  }
+}
+```
+
+Notes:
+This event is published only after indexing succeeds, most likely Ingestion will consume it to update a document's status.
+
