@@ -1,0 +1,22 @@
+
+services:
+  #message broker
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "127.0.0.1:5672:5672"  #this for AMQP communication
+      - "127.0.0.1:15672:15672" #this for visualization of RabbitMQ 
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+  #vector db for the embeddings
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    ports:
+      - "127.0.0.1:6333:6333" # HTTP API
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+#Persistent docker volumes
+volumes:
+  rabbitmq_data:
+  qdrant_data:
