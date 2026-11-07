@@ -8,6 +8,8 @@ services:
       - "127.0.0.1:15672:15672" #this for visualization of RabbitMQ 
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+      - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
   #vector db for the embeddings
   qdrant:
     image: qdrant/qdrant:v1.20.0
