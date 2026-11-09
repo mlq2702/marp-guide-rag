@@ -1,4 +1,3 @@
-
 services:
   #message broker
   rabbitmq:
@@ -10,6 +9,27 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
       - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
       - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+  #extraction service
+  extraction:
+    build: ./services/extraction
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=${RABBITMQ_USER}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
+      - RABBITMQ_VHOST=/
+      - DB_PATH=/app/data/extraction.db
+    volumes:
+      - extraction_data:/app/data
+    ports:
+      - "127.0.0.1:8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   #vector db for the embeddings
   qdrant:
     image: qdrant/qdrant:v1.20.0
@@ -22,3 +42,4 @@ services:
 volumes:
   rabbitmq_data:
   qdrant_data:
+  extraction_data:
