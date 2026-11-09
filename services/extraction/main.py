@@ -5,6 +5,8 @@ import sys
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException  
 from db import get_conn, get_version_pages, init_db
+import threading
+from consumer import run_consumer
 
 class JsonFormatter(logging.Formatter):
     """Write each log line as JSON, so logs are easy to read and search later."""
@@ -28,6 +30,7 @@ async def lifespan(app):
     conn = get_conn()
     init_db(conn)    
     conn.close()
+    threading.Thread(target=run_consumer, daemon=True).start()   # listen to RabbitMQ in the background
     yield         
 
 app = FastAPI(title="Extraction Service", lifespan=lifespan)
