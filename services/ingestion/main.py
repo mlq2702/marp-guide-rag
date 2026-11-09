@@ -12,7 +12,10 @@ def process_discovery():
 
     new_documents = 0
 
-    for title, url in documents:
+    for document in documents:
+        title = document["title"]
+        url = document["url"]
+
         result = save_document_with_event(title, url)
 
         if result["is_new"]:
