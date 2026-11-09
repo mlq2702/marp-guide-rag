@@ -6,8 +6,12 @@ from dotenv import load_dotenv
 
 import json
 
-#handling and acknowledging a received event
-def handle_event(ch, method, properties, body):
+from sentence_transformers import SentenceTransformer
+from vector_store import connect_qdrant, ensure_collection
+from index_pipeline import index_document
+
+#handling and acknowledging a received eventp
+def handle_event(ch, method, properties, body, model, qdrant_client):
     event = json.loads(body.decode("utf-8"))
 
     if event["eventType"] != "DocumentExtracted":
@@ -20,10 +24,13 @@ def handle_event(ch, method, properties, body):
     document_id = payload["document_id"]
     content_hash = payload["content_hash"]
 
-    print("Document ID:", document_id)
-    print("Content hash:", content_hash)
+    print("Indexing document:", document_id)
 
-    #For now, I just acknowledge after reading the event (testing purposes), we would use fetch_document_pages
+    #processing delegated to indexing pipeline
+    count=index=index_document(document_id, content_hash, model, qdrant_client, os.environ["EXTRACTION_BASE_URL"])
+
+
+    #Acknowledging after processing
     ch.basic_ack(delivery_tag=method.delivery_tag)
 
 
@@ -31,6 +38,12 @@ def start_consumer():
     #load environment variables, in this case credentials and connection parameters from the project root
     project_root = Path(__file__).resolve().parents[2]
     load_dotenv(project_root / ".env")
+
+    # initializing all needed resources
+    model= SentenceTransformer ("all-MiniLM-L6-v2")
+
+    qdrant_client = connect_qdrant(os.getenv("QDRANT_URL", "http://localhost:6333"))
+    ensure_collection(qdrant_client)
 
     credentials = pika.PlainCredentials(
         os.environ["RABBITMQ_USER"],
@@ -48,10 +61,17 @@ def start_consumer():
 
     channel = connection.channel()
 
+    #passing our model and qdrant client to the event handler (callback expects 4 parameters but event_handler has 6)
+    def on_message(ch, method, properties, body):
+        handle_event(ch, method, properties, body, model, qdrant_client)
+
+    #to just receive only one unacknowledged message at a time
+    channel.basic_qos(prefetch_count=1)
+    
     #Listen to the assigned queue to indexing
     channel.basic_consume(
         queue="indexing.documents",
-        on_message_callback=handle_event
+        on_message_callback=on_message
     )
 
     print("Waiting for DocumentExtracted events...")

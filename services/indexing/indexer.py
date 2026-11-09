@@ -28,6 +28,7 @@ def chunk_document(document, chunk_size=200, overlap=30):
             chunks.append({
                 "text": chunk_text,
                 "document_id": document["document_id"],
+                "content_hash": document["content_hash"],
                 "title": document["title"],
                 "url": document["url"],
                 "page_number": page["page_number"]

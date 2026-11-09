@@ -2,3 +2,4 @@ pika==1.4.4
 python-dotenv
 requests
 sentence-transformers
+qdrant-client
