@@ -1,7 +1,8 @@
 from fastapi import FastAPI, BackgroundTasks
 from discovery import discover_pdfs
 from uuid import uuid4
-from storage import list_documents, save_document
+from storage import list_documents, init_db, save_document_with_event
+from outbox import publish_pending_events
 
 app = FastAPI()
 
@@ -9,11 +10,21 @@ app = FastAPI()
 def process_discovery():
     documents = discover_pdfs()
 
-    for document in documents:
-        save_document(
-            document["title"],
-            document["url"]
-        )
+    new_documents = 0
+
+    for title, url in documents:
+        result = save_document_with_event(title, url)
+
+        if result["is_new"]:
+            new_documents += 1
+
+    publishing_result = publish_pending_events()
+
+    print(f"Discovered {len(documents)} PDFs")
+    print(f"New documents: {new_documents}")
+    print(f"Events published: {publishing_result['published']}")
+    print(f"Events failed: {publishing_result['failed']}")
+
 
 @app.get("/health")
 def health():

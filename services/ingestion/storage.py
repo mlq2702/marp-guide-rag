@@ -69,11 +69,6 @@ def save_document(title, url):
             INSERT INTO documents (
                 document_id, title, url, status,
                 first_seen_at, last_seen_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(document_id) DO UPDATE SET
-                title = excluded.title,
-                last_seen_at = excluded.last_seen_at
             """,
             (
                 document_id,
@@ -121,11 +116,9 @@ def save_document_with_event(title, url):
 
         if existing:
             connection.execute(
-                """
-                UPDATE documents
-                SET title = ?, last_seen_at = ?
-                WHERE document_id = ?
-                """,
+
+                #update documents
+
                 (title, now, document_id)
             )
 
@@ -197,3 +190,54 @@ def mark_event_published(event_id):
         )
 
         return cursor.rowcount == 1
+
+
+def prepare_existing_document_events():
+    import json
+    from urllib.parse import urlparse
+    from publisher import build_document_discovered_event
+
+    created = 0
+
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.execute("BEGIN IMMEDIATE")
+
+        documents = connection.execute("""
+            SELECT d.document_id, d.title, d.url
+            FROM documents d
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM outbox_events e
+                WHERE e.document_id = d.document_id
+                  AND e.event_type = 'DocumentDiscovered'
+            )
+        """).fetchall()
+
+        for document_id, title, url in documents:
+            hostname = (urlparse(url).hostname or "").lower()
+
+            # Only process Lancaster University's own website.
+            if hostname not in ("lancaster.ac.uk", "www.lancaster.ac.uk"):
+                continue
+
+            event = build_document_discovered_event(
+                document_id, title, url
+            )
+
+            now = datetime.now(timezone.utc).isoformat()
+
+            connection.execute("""
+                INSERT INTO outbox_events
+                (event_id, document_id, event_type, payload, status, created_at)
+                VALUES (?, ?, ?, ?, 'pending', ?)
+            """, (
+                event["eventId"],
+                document_id,
+                "DocumentDiscovered",
+                json.dumps(event),
+                now
+            ))
+
+            created += 1
+
+    return created
