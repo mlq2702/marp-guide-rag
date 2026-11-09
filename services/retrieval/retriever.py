@@ -17,6 +17,7 @@ def search_chunks (query, model, client, top_k=5):
         {
             "text": point.payload["text"],
             "chunk_id": str(point.id),
+            "score": point.score,
             "metadata": {
                 "document_id": point.payload["document_id"],
                 "content_hash": point.payload["content_hash"],
