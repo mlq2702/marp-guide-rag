@@ -36,10 +36,6 @@ Response: 200 OK
 }
 ```
 
-NOTES:
-Discovery can also run automatically without calling the POST endpoint.
-These endpoints are not intended for the main pipeline.
-Possible document statuses will be defined during implementation.
 
 
 ## EXTRACTION SERVICE API: 
@@ -49,7 +45,7 @@ GET /documents/{document_id}/contents/{content_hash}/pages
 Purpose: Allow Indexing to retrieve extracted text and metadata for a specific PDF 
  
 - document_id: Unique identifier assigned by Ingestion.
-- content_hash: hash (to define) identifying the requested PDF content.
+- content_hash: Hash identifying a specific version of the PDF content.
   
 Response: 200 OK
 
@@ -86,7 +82,7 @@ Body:
 
 ```json
 {
-  "query": "some question xd?",
+  "query": "What are the grounds for an academic appeal?",
   "top_k": 5
 }
 ```
@@ -125,7 +121,7 @@ Body:
 
 ```json
 {
-  "message": "some question xd^2?"
+  "message": "Under what circumstances can a student submit an academic appeal?"
 }
 ```
 

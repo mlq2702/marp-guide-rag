@@ -1,5 +1,11 @@
 # EVENT SCHEMAS
-Note: RabbitMQ exchange names, routing keys, queues, and binding configurations will be defined during implementation.
+All events are published through the RabbitMQ topic exchange `marp.events`.
+
+| Event | Routing Key | Queue |
+|---|---|---|
+| DocumentDiscovered | `document.discovered` | `extraction.documents` |
+| DocumentExtracted | `document.extracted` | `indexing.documents` |
+| ChunksIndexed | `chunks.indexed` | `indexing.completed` |
 
 ## DocumentDiscovered
 
@@ -20,7 +26,7 @@ Example event:
   "version": 1,
   "payload": {
     "document_id": "...",
-    "title": "Academic Stuff",
+    "title": "Academic Appeals",
     "url": "..."
   }
 }
@@ -47,7 +53,7 @@ Example event:
   "payload": {
     "document_id": "...",
     "content_hash": "...",
-    "title": "Academic Stuff"
+    "title": "Academic Appeals"
   }
 }
 ```
@@ -79,5 +85,5 @@ Example event:
 ```
 
 Notes:
-This event is published only after indexing succeeds, most likely Ingestion will consume it to update a document's status.
+The event is published after successful indexing and routed to the indexing.completed queue. No service currently consumes this event; it is available for future integration.
 
