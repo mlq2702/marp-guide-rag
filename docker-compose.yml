@@ -1,4 +1,3 @@
-
 services:
   #message broker
   rabbitmq:
@@ -10,6 +9,27 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
       - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
       - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+  #extraction service
+  extraction:
+    build: ./services/extraction
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=${RABBITMQ_USER}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD}
+      - RABBITMQ_VHOST=/
+      - DB_PATH=/app/data/extraction.db
+    volumes:
+      - extraction_data:/app/data
+    ports:
+      - "127.0.0.1:8003:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   #vector db for the embeddings
   qdrant:
     image: qdrant/qdrant:v1.20.0
@@ -18,7 +38,68 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
+  #retrieval API
+  retrieval:
+    build: ./services/retrieval
+    depends_on:
+      - qdrant
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "127.0.0.1:8001:8000"
+  #retrieval API
+  chat:
+    build: ./services/chat
+    depends_on:
+      - retrieval
+    environment:
+      RETRIEVAL_BASE_URL: http://retrieval:8000
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OpenRouter API key is required}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL}
+    ports:
+      - "127.0.0.1:8002:8000"
+  # Ingestion API
+  ingestion:
+    build:
+      context: ./services/ingestion
+    ports:
+      - "127.0.0.1:8004:8000" #port to access ingestion API
+
+      #rabbitMQ connection settings
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: marp_app
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?RabbitMQ password is required}
+      RABBITMQ_VHOST: /
+
+      #save the documents even if container restarts
+    volumes:
+      - ingestion_data:/app/data
+
+      #starts rabbitmq before ingestion
+    depends_on:
+      - rabbitmq
+    restart: unless-stopped #restarts the service if it's stopped
+
+  indexing:
+    build: ./services/indexing
+    depends_on:
+      - rabbitmq
+      - qdrant
+      - extraction
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: /
+      QDRANT_URL: http://qdrant:6333
+      EXTRACTION_BASE_URL: http://extraction:8000
+
 #Persistent docker volumes
 volumes:
   rabbitmq_data:
   qdrant_data:
+  extraction_data:
+  ingestion_data:
