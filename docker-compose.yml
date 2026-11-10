@@ -63,6 +63,21 @@ services:
       - rabbitmq
     restart: unless-stopped #restarts the service if it's stopped
 
+  indexing:
+    build: ./services/indexing
+    depends_on:
+      - rabbitmq
+      - qdrant
+      - extraction
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_VHOST: /
+      QDRANT_URL: http://qdrant:6333
+      EXTRACTION_BASE_URL: http://extraction:8000
+
 #Persistent docker volumes
 volumes:
   rabbitmq_data:

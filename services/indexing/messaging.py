@@ -1,6 +1,6 @@
 import os
-from pathlib import Path
-
+from uuid import uuid4
+from datetime import datetime, timezone
 import pika
 from dotenv import load_dotenv
 
@@ -27,17 +27,49 @@ def handle_event(ch, method, properties, body, model, qdrant_client):
     print("Indexing document:", document_id)
 
     #processing delegated to indexing pipeline
-    count=index=index_document(document_id, content_hash, model, qdrant_client, os.environ["EXTRACTION_BASE_URL"])
+    # Index the document and get the number of stored chunks
+    chunk_count = index_document(
+        document_id,
+        content_hash,
+        model,
+        qdrant_client,
+        os.environ["EXTRACTION_BASE_URL"]
+    )
 
+    #publish an event after indexing succeeds (implementing a third event, but it has no use yet)
+    indexed_event = {
+        "eventType": "ChunksIndexed",
+        "eventId": str(uuid4()),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "source": "indexing",
+        "version": 1,
+        "payload": {
+            "document_id": document_id,
+            "content_hash": content_hash,
+            "chunk_count": chunk_count
+        }
+    }
 
-    #Acknowledging after processing
+    ch.basic_publish(
+        exchange="marp.events",
+        routing_key="chunks.indexed",
+        body=json.dumps(indexed_event).encode("utf-8"),
+        properties=pika.BasicProperties(
+            content_type="application/json",
+            delivery_mode=2
+        ),
+        mandatory=True
+    )
+
+    print("ChunksIndexed published:", chunk_count)
+
+    #ACK the original event after processing and publishing
     ch.basic_ack(delivery_tag=method.delivery_tag)
 
 
 def start_consumer():
     #load environment variables, in this case credentials and connection parameters from the project root
-    project_root = Path(__file__).resolve().parents[2]
-    load_dotenv(project_root / ".env")
+    load_dotenv()
 
     # initializing all needed resources
     model= SentenceTransformer ("all-MiniLM-L6-v2")
@@ -60,6 +92,8 @@ def start_consumer():
     )
 
     channel = connection.channel()
+    #wait for RabbitMQ to confirm published events
+    channel.confirm_delivery()
 
     #passing our model and qdrant client to the event handler (callback expects 4 parameters but event_handler has 6)
     def on_message(ch, method, properties, body):

@@ -46,6 +46,13 @@
             "durable": true,
             "auto_delete": false,
             "arguments": {}
+        },
+        {
+            "name": "indexing.completed",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {}
         }
     ],
     "bindings": [
@@ -63,6 +70,14 @@
             "destination": "indexing.documents",
             "destination_type": "queue",
             "routing_key": "document.extracted",
+            "arguments": {}
+        },
+        {
+            "source": "marp.events",
+            "vhost": "/",
+            "destination": "indexing.completed",
+            "destination_type": "queue",
+            "routing_key": "chunks.indexed",
             "arguments": {}
         }
     ]
