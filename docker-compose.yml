@@ -38,7 +38,26 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
-
+  #retrieval API
+  retrieval:
+    build: ./services/retrieval
+    depends_on:
+      - qdrant
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "127.0.0.1:8001:8000"
+  #retrieval API
+  chat:
+    build: ./services/chat
+    depends_on:
+      - retrieval
+    environment:
+      RETRIEVAL_BASE_URL: http://retrieval:8000
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OpenRouter API key is required}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL}
+    ports:
+      - "127.0.0.1:8002:8000"
   # Ingestion API
   ingestion:
     build:

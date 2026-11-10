@@ -1,7 +1,6 @@
 
 import re
 import requests
-from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, field_validator
@@ -9,9 +8,8 @@ from pydantic import BaseModel, field_validator
 from retrieval_client import retrieve_chunks
 from llm_client import generate_answer
 
-#loading environment variables from the project root
-project_root = Path(__file__).resolve().parents[2]
-load_dotenv(project_root / ".env")
+#loading environment
+load_dotenv()
 
 app = FastAPI(title="MARP Chat Service")
 
