@@ -1,0 +1,84 @@
+{
+    "vhosts": [
+        {
+            "name": "/"
+        }
+    ],
+    "users": [
+        {
+            "name": "marp_app",
+            "password_hash": "ND5lSz6/rXogs0TAGZXMGvorquQtPmR1YpPaa23fBDvM48xy",
+            "hashing_algorithm": "rabbit_password_hashing_sha256",
+            "tags": ["administrator"]
+        }
+    ],
+    "permissions": [
+        {
+            "user": "marp_app",
+            "vhost": "/",
+            "configure": ".*",
+            "write": ".*",
+            "read": ".*"
+        }
+    ],
+    "exchanges": [
+        {
+            "name": "marp.events",
+            "vhost": "/",
+            "type": "topic",
+            "durable": true,
+            "auto_delete": false,
+            "internal": false,
+            "arguments": {}
+        }
+    ],
+    "queues":[
+        {
+            "name": "extraction.documents",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {}
+        },
+        {
+            "name": "indexing.documents",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {}
+        },
+        {
+            "name": "indexing.completed",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {}
+        }
+    ],
+    "bindings": [
+        {
+            "source": "marp.events",
+            "vhost":"/",
+            "destination": "extraction.documents",
+            "destination_type": "queue",
+            "routing_key": "document.discovered",
+            "arguments": {}
+        },
+        {
+            "source": "marp.events",
+            "vhost": "/",
+            "destination": "indexing.documents",
+            "destination_type": "queue",
+            "routing_key": "document.extracted",
+            "arguments": {}
+        },
+        {
+            "source": "marp.events",
+            "vhost": "/",
+            "destination": "indexing.completed",
+            "destination_type": "queue",
+            "routing_key": "chunks.indexed",
+            "arguments": {}
+        }
+    ]
+}

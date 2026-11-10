@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+pika
+httpx
+pdfplumber
+pytest
