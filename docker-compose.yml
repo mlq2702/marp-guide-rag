@@ -38,8 +38,34 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
+
+  # Ingestion API
+  ingestion:
+    build:
+      context: ./services/ingestion
+    ports:
+      - "127.0.0.1:8004:8000" #port to access ingestion API
+
+      #rabbitMQ connection settings
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: marp_app
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?RabbitMQ password is required}
+      RABBITMQ_VHOST: /
+
+      #save the documents even if container restarts
+    volumes:
+      - ingestion_data:/app/data
+
+      #starts rabbitmq before ingestion
+    depends_on:
+      - rabbitmq
+    restart: unless-stopped #restarts the service if it's stopped
+
 #Persistent docker volumes
 volumes:
   rabbitmq_data:
   qdrant_data:
   extraction_data:
+  ingestion_data:
