@@ -51,6 +51,7 @@ jobs:
 
       - name: Run chat tests
         run: python -m pytest tests/ -v
+
   retrieval-tests:
     name: Retrieval Tests
     runs-on: ubuntu-latest
@@ -72,4 +73,27 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
 
       - name: Run retrieval tests
+        run: python -m pytest tests/ -v
+
+  indexing-tests:
+    name: Indexing Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: services/indexing
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run indexing tests
         run: python -m pytest tests/ -v

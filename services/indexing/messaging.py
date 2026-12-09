@@ -67,7 +67,7 @@ def handle_event(ch, method, properties, body, model, qdrant_client):
     ch.basic_ack(delivery_tag=method.delivery_tag)
 
 
-def start_consumer():
+def start_consumer(ready):
     #load environment variables, in this case credentials and connection parameters from the project root
     load_dotenv()
 
@@ -109,8 +109,13 @@ def start_consumer():
     )
 
     print("Waiting for DocumentExtracted events...")
+
+    ready.set()
+
     try:
         channel.start_consuming()
     finally:
+        ready.clear()
+
         if connection.is_open:
             connection.close()
