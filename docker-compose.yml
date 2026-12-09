@@ -47,6 +47,12 @@ services:
       QDRANT_URL: http://qdrant:6333
     ports:
       - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
   #retrieval API
   chat:
     build: ./services/chat
@@ -58,12 +64,24 @@ services:
       OPENROUTER_MODEL: ${OPENROUTER_MODEL}
     ports:
       - "127.0.0.1:8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
   # Ingestion API
   ingestion:
     build:
       context: ./services/ingestion
     ports:
       - "127.0.0.1:8004:8000" #port to access ingestion API
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
 
       #rabbitMQ connection settings
     environment:
@@ -96,6 +114,12 @@ services:
       RABBITMQ_VHOST: /
       QDRANT_URL: http://qdrant:6333
       EXTRACTION_BASE_URL: http://extraction:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
 
 #Persistent docker volumes
 volumes:
