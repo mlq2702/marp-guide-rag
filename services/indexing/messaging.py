@@ -1,4 +1,5 @@
 import os
+import logging
 from uuid import uuid4
 from datetime import datetime, timezone
 import pika
@@ -10,31 +11,65 @@ from sentence_transformers import SentenceTransformer
 from vector_store import connect_qdrant, ensure_collection
 from index_pipeline import index_document
 
+logger = logging.getLogger(__name__)
+
 #handling and acknowledging a received eventp
 def handle_event(ch, method, properties, body, model, qdrant_client):
-    event = json.loads(body.decode("utf-8"))
 
-    if event["eventType"] != "DocumentExtracted":
-        print("Unexpected event type:", event["eventType"])
-        ch.basic_ack(delivery_tag=method.delivery_tag)
+    try:
+        event = json.loads(body.decode("utf-8"))
+
+        if event["eventType"] != "DocumentExtracted":
+            print("Unexpected event type:", event["eventType"])
+            ch.basic_ack(delivery_tag=method.delivery_tag)
+            return
+
+        #obtaining specific data of the event
+        payload = event["payload"]
+        document_id = payload["document_id"]
+        content_hash = payload["content_hash"]
+
+        if not isinstance(document_id, str) or not document_id.strip():
+            raise ValueError("Invalid document ID")
+
+        if not isinstance(content_hash, str) or not content_hash.strip():
+            raise ValueError("Invalid content hash")
+
+    except (ValueError, KeyError, TypeError):
+        logger.exception("Invalid event received")
+        ch.basic_nack(
+            delivery_tag=method.delivery_tag,
+            requeue=False
+        )
         return
-
-    #obtaining specific data of the event
-    payload = event["payload"]
-    document_id = payload["document_id"]
-    content_hash = payload["content_hash"]
 
     print("Indexing document:", document_id)
 
     #processing delegated to indexing pipeline
     # Index the document and get the number of stored chunks
-    chunk_count = index_document(
-        document_id,
-        content_hash,
-        model,
-        qdrant_client,
-        os.environ["EXTRACTION_BASE_URL"]
-    )
+    try:
+        chunk_count = index_document(
+            document_id,
+            content_hash,
+            model,
+            qdrant_client,
+            os.environ["EXTRACTION_BASE_URL"]
+        )
+
+    except Exception:
+        requeue = not method.redelivered
+
+        logger.exception(
+            "Indexing failed for document %s (requeue=%s)",
+            document_id,
+            requeue
+        )
+
+        ch.basic_nack(
+            delivery_tag=method.delivery_tag,
+            requeue=requeue
+        )
+        return
 
     #publish an event after indexing succeeds (implementing a third event, but it has no use yet)
     indexed_event = {
