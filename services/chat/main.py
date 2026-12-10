@@ -99,4 +99,6 @@ def chat(request: ChatRequest):
         for i in cited_indices
     ]
 
+    logger.info("Answer generated with %d citations", len(citations))
+
     return {"answer": answer, "citations": citations}
