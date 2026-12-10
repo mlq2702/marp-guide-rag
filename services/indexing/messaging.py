@@ -20,7 +20,7 @@ def handle_event(ch, method, properties, body, model, qdrant_client):
         event = json.loads(body.decode("utf-8"))
 
         if event["eventType"] != "DocumentExtracted":
-            print("Unexpected event type:", event["eventType"])
+            logger.warning("Unexpected event type: %s", event["eventType"])
             ch.basic_ack(delivery_tag=method.delivery_tag)
             return
 
@@ -43,7 +43,7 @@ def handle_event(ch, method, properties, body, model, qdrant_client):
         )
         return
 
-    print("Indexing document:", document_id)
+    logger.info("Indexing document: %s", document_id)
 
     #processing delegated to indexing pipeline
     # Index the document and get the number of stored chunks
@@ -96,7 +96,7 @@ def handle_event(ch, method, properties, body, model, qdrant_client):
         mandatory=True
     )
 
-    print("ChunksIndexed published:", chunk_count)
+    logger.info("ChunksIndexed published: %s", chunk_count)
 
     #ACK the original event after processing and publishing
     ch.basic_ack(delivery_tag=method.delivery_tag)
@@ -143,7 +143,7 @@ def start_consumer(ready):
         on_message_callback=on_message
     )
 
-    print("Waiting for DocumentExtracted events...")
+    logger.info("Waiting for DocumentExtracted events...")
 
     ready.set()
 

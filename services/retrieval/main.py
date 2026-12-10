@@ -7,6 +7,11 @@ from pydantic import BaseModel, Field, field_validator
 from retriever import search_chunks, COLLECTION_NAME
 from vector_store import connect_qdrant
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -79,11 +84,16 @@ class SearchRequest(BaseModel):
 
 @app.post("/search")
 def search(request: SearchRequest, http_request: Request):
+
+    logger.info("Search requested with top_k=%d", request.top_k)
+
     results = search_chunks(
         request.query,
         http_request.app.state.model,
         http_request.app.state.client,
         request.top_k
     )
+    
+    logger.info("Search returned %d chunks", len(results))
 
     return {"results": results}
