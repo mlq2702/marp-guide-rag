@@ -1,4 +1,4 @@
-
+import logging
 from threading import Event, Thread
 
 from health import create_health_server
@@ -26,4 +26,8 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
     main()

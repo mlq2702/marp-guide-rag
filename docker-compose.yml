@@ -9,6 +9,12 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
       - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
       - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_connectivity"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
   #extraction service
   extraction:
     build: ./services/extraction
@@ -103,9 +109,13 @@ services:
   indexing:
     build: ./services/indexing
     depends_on:
-      - rabbitmq
-      - qdrant
-      - extraction
+      rabbitmq:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      extraction:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672

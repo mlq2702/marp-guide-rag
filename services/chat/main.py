@@ -1,4 +1,5 @@
 import os
+import logging
 import re
 import requests
 from dotenv import load_dotenv
@@ -7,6 +8,13 @@ from pydantic import BaseModel, field_validator
 
 from retrieval_client import retrieve_chunks, check_retrieval_health
 from llm_client import generate_answer
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+)
+
+logger = logging.getLogger(__name__)
 
 #loading environment
 load_dotenv()
@@ -53,8 +61,10 @@ def chat(request: ChatRequest):
     try:
         #request relevant document chunks from Retrieval
         chunks = retrieve_chunks(request.message)
+        logger.info("Retrieved %d chunks", len(chunks))
 
         if not chunks:
+            logger.info("No relevant chunks found")
             return {
                 "answer": "I couldn't find relevant information.",
                 "citations": []
@@ -64,6 +74,10 @@ def chat(request: ChatRequest):
         answer = generate_answer(request.message, chunks)
 
     except requests.RequestException as error:
+        logger.error(
+            "Chat dependency request failed: %s",
+            type(error).__name__
+        )
         raise HTTPException(
             status_code=503,
             detail="Retrieval or LLM service unavailable"
@@ -84,5 +98,7 @@ def chat(request: ChatRequest):
         }
         for i in cited_indices
     ]
+
+    logger.info("Answer generated with %d citations", len(citations))
 
     return {"answer": answer, "citations": citations}
