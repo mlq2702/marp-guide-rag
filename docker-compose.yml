@@ -9,6 +9,12 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
       - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
       - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_connectivity"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
   #extraction service
   extraction:
     build: ./services/extraction
@@ -47,6 +53,12 @@ services:
       QDRANT_URL: http://qdrant:6333
     ports:
       - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
   #retrieval API
   chat:
     build: ./services/chat
@@ -58,12 +70,24 @@ services:
       OPENROUTER_MODEL: ${OPENROUTER_MODEL}
     ports:
       - "127.0.0.1:8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
   # Ingestion API
   ingestion:
     build:
       context: ./services/ingestion
     ports:
       - "127.0.0.1:8004:8000" #port to access ingestion API
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
 
       #rabbitMQ connection settings
     environment:
@@ -85,9 +109,13 @@ services:
   indexing:
     build: ./services/indexing
     depends_on:
-      - rabbitmq
-      - qdrant
-      - extraction
+      rabbitmq:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      extraction:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
@@ -96,6 +124,12 @@ services:
       RABBITMQ_VHOST: /
       QDRANT_URL: http://qdrant:6333
       EXTRACTION_BASE_URL: http://extraction:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
 
 #Persistent docker volumes
 volumes:

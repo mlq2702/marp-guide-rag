@@ -140,10 +140,51 @@ Response: 200 OK
 }
 ```
 
+## SERVICE HEALTH ENDPOINTS
+
+Chat, Retrieval and Indexing expose a readiness endpoint:
+
+GET /health
+
+Request: No body.
+
+Response: 200 OK
+
+```json
+{
+  "status": "ok",
+  "service": "chat-service"
+}
+```
+
+The service field identifies the corresponding service:
+chat-service, retrieval-service or indexing-service.
+
+Response: 503 Service Unavailable
+
+Readiness conditions:
+
+- Chat: LLM configuration is present and Retrieval is healthy.
+- Retrieval: Embedding model and Qdrant client are
+  initialized, and the vector collection exists.
+- Indexing: Resources are initialized and the RabbitMQ
+  consumer is registered and ready.
+
+Chat and Retrieval return an error detail when unavailable.
+Indexing returns a status of "unavailable".
+
+Docker Compose periodically checks these endpoints
+to monitor service readiness.
+
+Limitations:
+- Chat's health endpoint validates LLM configuration
+  but does not verify OpenRouter availability.
+- Indexing does not continuously verify dependency connectivity.
+- Readiness does not guarantee end-to-end RAG correctness.
+
 Errors:
 
 422 Unprocessable Content: Invalid or empty message.
-503 Service Unavailable: Retrieval or the LLM provider is unavailable.
 
 
 
