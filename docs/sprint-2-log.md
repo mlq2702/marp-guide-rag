@@ -29,3 +29,34 @@ Related issues:
 - #17 - Sprint 1 Retrospective
 - #18 - Sprint 2 Planning and Backlog
 - #21 - Implement Service Health Endpoints
+
+## 10 December 2026
+
+### Marco
+
+#### Work completed
+
+Initially, I worked on improving the error handling of the Indexing service. I added a way to reject invalid events and retry failed indexing operations without continuously requeuing the same event. Alongside this implementation, I added five unit test cases to verify the behaviour of the consumer under different scenarios.
+
+Then, I made some changes to the Docker Compose configuration. These included adding a healthcheck for RabbitMQ, making Indexing wait until its dependencies were ready (where healthchecks were available) and adding a restart policy for the service.
+
+Finally, I improved the logging of Chat, Retrieval and Indexing using Python's logging module. After running the existing tests again, I rebuilt the Docker images and made a request to the Chat service to verify that the logs were being displayed as expected.
+
+#### Issues encountered
+
+When I was verifying the logs from Chat, I noticed that one of the messages wasn't being displayed. Initially, I thought there was something wrong with its implementation. However, after checking the logs over a longer period, I realised that generating the answer had taken approximately 122 seconds, meaning that the first message was already outside the two-minute window I was checking.
+
+This also made me realise that the interaction with the external LLM provider could potentially be a bottleneck in our system, but I think further measurements would be needed to confirm this.
+
+#### Current progress
+
+So far, all 35 automated tests (18 of them added during this sprint) have passed. The changes regarding Indexing reliability and service logging have also been verified through Docker, although recovery from an actual RabbitMQ failure hasn't been tested yet.
+
+The changes haven't been integrated into develop yet, as the health endpoints PR is still pending review.
+
+The next step will be to work on the design and implementation of Hybrid Search, alongside its corresponding tests.
+
+Related issues:
+
+- #22 - Improve Service Logging
+- #23 - Establish Continuous Integration Pipeline (progress made)
