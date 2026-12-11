@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 
-from preprocessing import clean_document
+from preprocessing import clean_document, remove_cover_page
 
 
 @pytest.fixture
@@ -77,3 +77,52 @@ def test_does_not_remove_nonrecurring_headers(document):
     result = clean_document(document)
 
     assert result == document
+
+
+@pytest.fixture
+def cover_text():
+    return (
+        "MANUAL OF ACADEMIC REGULATIONS\n"
+        "AND PROCEDURES 2026-27\n"
+        "RESEARCH REGULATIONS\n"
+        "(APPLICABLE FROM OCTOBER 2026)\n"
+        "Academic Quality, Standards and Conduct\n"
+        "Student and Education Services\n"
+        "MARP 2026-27"
+    )
+
+
+def test_excludes_conventional_cover(document, cover_text):
+    document["pages"][0]["text"] = cover_text
+
+    result = remove_cover_page(document)
+
+    assert result["pages"] == document["pages"][1:]
+    assert result["pages"][0]["page_number"] == 2
+
+    # The original document must remain unchanged
+    assert document["pages"][0]["text"] == cover_text
+
+
+@pytest.mark.parametrize("position", ["before", "after"])
+def test_preserves_cover_with_additional_content(
+    document, cover_text, position
+):
+    notice = "NOTICE: These regulations are undergoing review."
+
+    if position == "before":
+        text = notice + "\n" + cover_text
+    else:
+        text = cover_text + "\n" + notice
+
+    document["pages"][0]["text"] = text
+
+    assert remove_cover_page(document) == document
+
+
+def test_preserves_non_cover_first_page(document):
+    document["pages"][0]["text"] = (
+        "PR 2.4 Progression requirements"
+    )
+
+    assert remove_cover_page(document) == document

@@ -81,3 +81,63 @@ def clean_document(document):
         **document,
         "pages": cleaned_pages
     }
+
+def is_conventional_cover(page, title):
+    if page["page_number"] != 1:
+        return False
+
+    lines = [
+        " ".join(line.split())
+        for line in page["text"].splitlines()
+        if line.strip()
+    ]
+
+    #some documents also contain a header on their cover page
+    if (
+        len(lines) >= 2
+        and MARP_HEADER.fullmatch(lines[0])
+        and normalise_line(lines[1]) == normalise_line(title)
+    ):
+        lines = lines[2:]
+
+    if len(lines) < 6:
+        return False
+
+    #checsk whether the page follows the standard MARP cover format
+    if not (
+        lines[0] == "MANUAL OF ACADEMIC REGULATIONS"
+        and re.fullmatch(
+            r"AND PROCEDURES(?: \d{4}[-–]\d{2,4})?",
+            lines[1]
+        )
+        and lines[2].isupper()
+        and re.fullmatch(
+            r"\(APPLICABLE FROM [A-Z]+ \d{4}\)",
+            lines[3]
+        )
+        and lines[4] == "Academic Quality, Standards and Conduct"
+        and lines[5] == "Student and Education Services"
+    ):
+        return False
+
+    #only allow administrative information after the cover text
+    return all(
+        MARP_HEADER.fullmatch(line)
+        or VERSION_FOOTER.fullmatch(line)
+        or re.fullmatch(
+            r"(?:Applicable from|Planned Review Date): [A-Za-z]+ \d{4}",
+            line
+        )
+        for line in lines[6:]
+    )
+
+
+def remove_cover_page(document):
+    #Exclude conventional covers from indexing without modifying the original document or its page references
+    return {
+        **document,
+        "pages": [
+            page for page in document["pages"]
+            if not is_conventional_cover(page, document["title"])
+        ]
+    }
