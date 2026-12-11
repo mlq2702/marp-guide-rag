@@ -10,10 +10,18 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "services" / "indexing"))
 
 from indexer import chunk_document
+from preprocessing import clean_document
+from token_chunking import chunk_document_token_aware
 
 
 def main():
     corpus_path = Path(sys.argv[1])
+    
+    strategy = sys.argv[2] if len(sys.argv) > 2 else "baseline"
+
+    if strategy not in ("baseline", "improved"):
+        raise ValueError("Invalid chunking strategy")
+    
     raw_data = corpus_path.read_bytes()
     documents = json.loads(raw_data)
 
@@ -24,7 +32,17 @@ def main():
     chunks = []
 
     for document in documents:
-        chunks.extend(chunk_document(document))
+        if strategy == "baseline":
+            chunks.extend(chunk_document(document))
+        else:
+            cleaned_document = clean_document(document)
+
+            chunks.extend(chunk_document_token_aware(
+                cleaned_document,
+                tokenizer,
+                max_tokens=max_tokens,
+                overlap=32
+            ))
 
     token_counts = [
         len(tokenizer.encode(
@@ -40,6 +58,7 @@ def main():
     )
 
     results = {
+        "strategy": strategy,
         "corpus_sha256": hashlib.sha256(raw_data).hexdigest(),
         "documents": len(documents),
         "pages": sum(len(d["pages"]) for d in documents),
