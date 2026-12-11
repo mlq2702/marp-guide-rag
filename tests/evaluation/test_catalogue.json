@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "corpus_sha256": "680147a8c4c5823035f8d7b0aa8c59e7aada97c954b9ad34ba88ee37f3cd79ca",
+  "page_number_convention": "1-based physical PDF page, matching Extraction metadata; not the printed footer number.",
+  "notes": "Evidence groups identify preselected reference facts, not exhaustive relevance judgements. Alternatives within a group are interchangeable. Match document ID, version, physical page and normalised evidence anchor. Out-of-scope items are excluded from positive retrieval metrics and assessed for fallback separately. Development items may guide parameter tuning; evaluation items must not be used for tuning. Review expected answers before running retrieval.",
+  "questions": [
+    {
+      "id": "Q01",
+      "split": "development",
+      "category": "multi_fact",
+      "question": "What are the grounds for an academic appeal, apart from academic judgement?",
+      "answerable": true,
+      "expected_answer": "Material administrative error or assessment irregularity, significant exceptional circumstances, or unfair treatment/discrimination outside academic judgement; evidence could not for good reason have been raised at the relevant time and could have influenced recommendations.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-e76902e8e520b8d6",
+              "content_hash": "760fd53c9f7bee4e229e7bcb33b6241be849f25887f603970685c6292d4c3523",
+              "title": "Academic Appeals",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+              "page_number": 4,
+              "clause": "AA 1.6(a)",
+              "anchor": "material administrative error or irregularity"
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-e76902e8e520b8d6",
+              "content_hash": "760fd53c9f7bee4e229e7bcb33b6241be849f25887f603970685c6292d4c3523",
+              "title": "Academic Appeals",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+              "page_number": 4,
+              "clause": "AA 1.6(b)",
+              "anchor": "significant exceptional circumstances"
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-e76902e8e520b8d6",
+              "content_hash": "760fd53c9f7bee4e229e7bcb33b6241be849f25887f603970685c6292d4c3523",
+              "title": "Academic Appeals",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+              "page_number": 4,
+              "clause": "AA 1.6(c)",
+              "anchor": "unfair treatment or discrimination"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "split": "development",
+      "category": "cross_page",
+      "question": "What are the normal minimum and maximum registration periods for a full-time PhD?",
+      "answerable": true,
+      "expected_answer": "Normally 36 and 48 months, respectively; approved exceptions exist.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-940b64432a5fb895",
+              "content_hash": "ac0e00bfd6c73a95b768a254a7308fff87354cb8740a11d22dc6f7740f572d77",
+              "title": "Postgraduate Research Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+              "page_number": 5,
+              "clause": "PR 2.2.1",
+              "anchor": "be thirty-six calendar months"
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-940b64432a5fb895",
+              "content_hash": "ac0e00bfd6c73a95b768a254a7308fff87354cb8740a11d22dc6f7740f572d77",
+              "title": "Postgraduate Research Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+              "page_number": 6,
+              "clause": "PR 2.2.1",
+              "anchor": "maximum period of registration shall be forty-eight months"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "split": "development",
+      "category": "specific_fact",
+      "question": "What is the standard penalty for postgraduate coursework submitted two days late without an agreed extension?",
+      "answerable": true,
+      "expected_answer": "10 percentage points, under the general postgraduate late submission rule.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-c0052d143abf2840",
+              "content_hash": "f9bbf3c657a850e3243b84fd81f0770551a2439c14396635f3393c2add9581ba",
+              "title": "General Regulations for Assessment & Award",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+              "page_number": 9,
+              "clause": "GR 2.3.7",
+              "anchor": "penalty of 10 percentage points"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "split": "evaluation",
+      "category": "exact_clause",
+      "question": "Under PR 2.4.1, what mandatory training must research students complete within their first six months?",
+      "answerable": true,
+      "expected_answer": "Research Integrity and Ethical Research training.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-940b64432a5fb895",
+              "content_hash": "ac0e00bfd6c73a95b768a254a7308fff87354cb8740a11d22dc6f7740f572d77",
+              "title": "Postgraduate Research Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+              "page_number": 7,
+              "clause": "PR 2.4.1(e)",
+              "anchor": "mandatory Research Integrity and Ethical Research training"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "split": "evaluation",
+      "category": "paraphrase",
+      "question": "I learned something more than five years before starting my course. Can it still count towards recognition of prior learning?",
+      "answerable": true,
+      "expected_answer": "Normally learning must be within five years, unless evidence shows continued learning in a professional or similar context; the department may test current knowledge.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-3da122c9188b6176",
+              "content_hash": "e8a2bb22544b207d50f6f8f066f2cb52c7f5538e95515edf0b9a495de15e3dd2",
+              "title": "Recognition of Prior Learning",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf",
+              "page_number": 5,
+              "clause": "PL 2.7",
+              "anchor": "within the five years immediately prior to the start of the course"
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-3da122c9188b6176",
+              "content_hash": "e8a2bb22544b207d50f6f8f066f2cb52c7f5538e95515edf0b9a495de15e3dd2",
+              "title": "Recognition of Prior Learning",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf",
+              "page_number": 5,
+              "clause": "PL 2.7",
+              "anchor": "learning has continued in a professional or similar context"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "split": "evaluation",
+      "category": "year_specific",
+      "question": "Under the 2026-27 postgraduate taught assessment regulations, what is the general maximum number of Level 7 Masters credits that may be compensated?",
+      "answerable": true,
+      "expected_answer": "30 credits, subject to eligibility and programme-specific or transitional rules.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-13385079f775e850",
+              "content_hash": "69c9568bdbf01d4decffd8196b9192a2ec56c5ac98df8b12b825f5ff5a92cf4e",
+              "title": "Postgraduate Taught Assessment Regulations 2026-27",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
+              "page_number": 7,
+              "clause": "PT 7.2(d)",
+              "anchor": "Level 7 PG Masters programme: up to 30 credits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "split": "evaluation",
+      "category": "year_specific",
+      "question": "Under the 2025-26 postgraduate taught assessment regulations, what is the normal maximum number of credits that may be condoned in a Masters programme?",
+      "answerable": true,
+      "expected_answer": "Normally 45 credits; the limit may be reduced to 30 with faculty approval.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-2f2dfb8a6fb4dd9a",
+              "content_hash": "f5412db01206c005b8866d571133b2b189c4aa19dfdf93390a8c2c398378bddb",
+              "title": "Postgraduate Taught Assessment Regulations 2025-26",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
+              "page_number": 7,
+              "clause": "PT 7.2",
+              "anchor": "up to a maximum of 45 credits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "split": "evaluation",
+      "category": "paraphrase",
+      "question": "Do my first-year Level 4 marks normally count towards the final classification of a Lancaster undergraduate degree?",
+      "answerable": true,
+      "expected_answer": "No. Level 4 is qualificatory; it is required for progression, but its credit does not contribute to final classification.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-e892951b64299382",
+              "content_hash": "2a870bb3a356dc7310f7c9afea2c72b5f25a3a9f5f89faedaeed5051d1d9288a",
+              "title": "Undergraduate Assessment Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+              "page_number": 6,
+              "clause": "UG 2.2",
+              "anchor": "does not contribute to final classification of awards"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "split": "evaluation",
+      "category": "specific_fact",
+      "question": "In the 2026-27 MBChB regulations, how many stations must normally be passed in a standard 14-station OSCE in Years 2–4?",
+      "answerable": true,
+      "expected_answer": "Ten stations, alongside meeting the relevant overall cut score.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-209c79184e103cd7",
+              "content_hash": "ef8449e8fad140aeb5091beb19df824a60e125d832a9a82fa39b3140c267f589",
+              "title": "Medical Degree Assessment Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+              "page_number": 5,
+              "clause": "MD 2.2(c)",
+              "anchor": "station-pass requirement will normally be ten stations"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "split": "evaluation",
+      "category": "specific_fact",
+      "question": "What is the maximum duration of a single period of intercalation for taught students, excluding parental leave?",
+      "answerable": true,
+      "expected_answer": "24 consecutive months; parental leave does not count towards the maximum.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-0a17b68246f7132c",
+              "content_hash": "aab3504111ca6aa82b41866746a8d45a22c35bd9b10a0650531c0fbaa48047e9",
+              "title": "Study Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Study-Regs.pdf",
+              "page_number": 12,
+              "clause": "SR 4.3.2",
+              "anchor": "24 consecutive months"
+            }
+          ]
+        },
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-0a17b68246f7132c",
+              "content_hash": "aab3504111ca6aa82b41866746a8d45a22c35bd9b10a0650531c0fbaa48047e9",
+              "title": "Study Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Study-Regs.pdf",
+              "page_number": 12,
+              "clause": "SR 4.3.2 footnote 4",
+              "anchor": "does not count towards the maximum period for intercalation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "split": "evaluation",
+      "category": "paraphrase",
+      "question": "What happens to my right to anonymous marking if I visibly put my name on the assessment?",
+      "answerable": true,
+      "expected_answer": "The student forfeits the right to anonymity.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-c0052d143abf2840",
+              "content_hash": "f9bbf3c657a850e3243b84fd81f0770551a2439c14396635f3393c2add9581ba",
+              "title": "General Regulations for Assessment & Award",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+              "page_number": 11,
+              "clause": "GR 2.4.6",
+              "anchor": "student forfeits their right to anonymity"
+            },
+            {
+              "document_id": "marp-c0052d143abf2840",
+              "content_hash": "f9bbf3c657a850e3243b84fd81f0770551a2439c14396635f3393c2add9581ba",
+              "title": "General Regulations for Assessment & Award",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+              "page_number": 15,
+              "clause": "GR 2.4.26",
+              "anchor": "student forfeits their right to anonymity"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "split": "evaluation",
+      "category": "paraphrase",
+      "question": "How do the Academic Integrity Regulations classify undeclared language-model-generated or improved work submitted to gain marks?",
+      "answerable": true,
+      "expected_answer": "False Authorship, interpreted as an attempt to gain an intentional unfair academic advantage.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-c5d8634af940e54a",
+              "content_hash": "c3d514ce18945b02d35ea66ccc23f63f6f32cd9d7816eb0bf001af9900c91314",
+              "title": "Academic Integrity Regulations",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
+              "page_number": 6,
+              "clause": "AM 2.3.1",
+              "anchor": "regarded as False Authorship"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "split": "evaluation",
+      "category": "exact_clause",
+      "question": "Under AD 4.6.1, how long must Lancaster alumni normally have been graduates to be considered for a PhD by published work?",
+      "answerable": true,
+      "expected_answer": "At least five years, with a Master's degree or research training/equivalent experience; exceptional cases may be considered.",
+      "evidence_groups": [
+        {
+          "alternatives": [
+            {
+              "document_id": "marp-857000123fc61bfe",
+              "content_hash": "d0a2ed0dc2d24b3b633046a156825896b4e6a5516210da7f41745df318998c7f",
+              "title": "Admissions",
+              "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Admissions.pdf",
+              "page_number": 6,
+              "clause": "AD 4.6.1",
+              "anchor": "graduates of at least five years"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "split": "evaluation",
+      "category": "out_of_scope",
+      "question": "What is the current password for the university's guest Wi-Fi network?",
+      "answerable": false,
+      "expected_answer": "No suitable source in the supplied MARP corpus; explicitly abstain.",
+      "evidence_groups": []
+    },
+    {
+      "id": "Q15",
+      "split": "evaluation",
+      "category": "out_of_scope",
+      "question": "What is the departure time of the last train from Lancaster to London next Friday?",
+      "answerable": false,
+      "expected_answer": "No suitable source in the supplied MARP corpus; explicitly abstain.",
+      "evidence_groups": []
+    }
+  ]
+}
