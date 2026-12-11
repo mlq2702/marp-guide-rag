@@ -2,6 +2,7 @@ import re
 import pytest
 
 from token_chunking import chunk_document_token_aware
+from sentence_chunking import chunk_document_sentence_aware
 
 
 class FixtureTokenizer:
@@ -118,3 +119,60 @@ def test_rejects_invalid_overlap(document, tokenizer):
         chunk_document_token_aware(
             document, tokenizer, max_tokens=8, overlap=6
         )
+
+
+def test_sentence_grouping_and_overlap(document, tokenizer):
+    document["pages"][0]["text"] = (
+        "One two. Three four. Five six."
+    )
+
+    chunks = chunk_document_sentence_aware(
+        document, tokenizer, max_tokens=8, overlap=3
+    )
+
+    assert [chunk["text"] for chunk in chunks] == [
+        "One two. Three four.",
+        "Three four. Five six."
+    ]
+
+    assert all(
+        len(tokenizer.encode(chunk["text"])) <= 8
+        for chunk in chunks
+    )
+
+
+def test_long_sentence_uses_sliding_window(document, tokenizer):
+    document["pages"][0]["text"] = (
+        "One two three four five six seven eight nine."
+    )
+
+    chunks = chunk_document_sentence_aware(
+        document, tokenizer, max_tokens=8, overlap=2
+    )
+
+    expected = chunk_document_token_aware(
+        document, tokenizer, max_tokens=8, overlap=2
+    )
+
+    assert len(chunks) > 1
+    assert chunks == expected
+
+
+def test_sentence_chunking_preserves_metadata(document, tokenizer):
+    document["pages"].append({
+        "page_number": 2,
+        "text": "Academic appeals."
+    })
+
+    chunks = chunk_document_sentence_aware(
+        document, tokenizer
+    )
+
+    assert len(chunks) == 2
+
+    for chunk, page in zip(chunks, document["pages"]):
+        assert chunk["page_number"] == page["page_number"]
+        assert chunk["text"] == page["text"]
+
+        for field in ("document_id", "content_hash", "title", "url"):
+            assert chunk[field] == document[field]
