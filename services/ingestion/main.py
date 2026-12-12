@@ -1,8 +1,11 @@
+import logging
 from fastapi import FastAPI, BackgroundTasks
 from discovery import discover_pdfs
 from uuid import uuid4
 from storage import list_documents, init_db, save_document_with_event
 from outbox import publish_pending_events
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
@@ -23,10 +26,10 @@ def process_discovery():
 
     publishing_result = publish_pending_events()
 
-    print(f"Discovered {len(documents)} PDFs")
-    print(f"New documents: {new_documents}")
-    print(f"Events published: {publishing_result['published']}")
-    print(f"Events failed: {publishing_result['failed']}")
+    logger.info("Discovered %s PDFs", len(documents))
+    logger.info("New documents: %s", new_documents)
+    logger.info("Events published: %s", publishing_result["published"])
+    logger.info("Events failed: %s", publishing_result["failed"])
 
 
 @app.get("/health")
