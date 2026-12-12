@@ -1,0 +1,145 @@
+
+# Additional Features Design
+
+## Tier 2 - Hybrid Search
+
+Related issues: #20, #25, #26, #42
+
+### A. Feature description
+
+The current Retrieval service relies exclusively on semantic
+similarity. During the chunking experiments, we found that
+some relevant chunks were not retrieved despite containing
+the information required to answer the question.
+
+Hybrid Search aims to address this limitation by combining
+dense retrieval with lexical retrieval using BM25.
+
+#### User stories and acceptance criteria
+
+**User story 1**
+
+As a student, I want to find regulations containing specific
+terms so that I can retrieve precise information.
+
+Acceptance criteria:
+
+- BM25 ranks indexed chunks according to lexical relevance.
+- Chunks without matching query terms receive no BM25 score.
+
+**User story 2**
+
+As a student, I want the chatbot to understand both the meaning
+and wording of my questions so that I receive more relevant
+information.
+
+Acceptance criteria:
+
+- Dense and BM25 scores are normalised and combined.
+- The requested number of results is returned in descending
+  order of combined relevance, where enough candidates exist.
+- Document and page metadata are preserved.
+
+### B. Architecture
+
+Hybrid Search will be implemented within the existing Retrieval
+service without introducing any additional microservices.
+
+```mermaid
+flowchart TD
+    I[Indexing] -->|Store embeddings and text| Q[(Qdrant)]
+    C[Chat] -->|HTTP POST /search| R
+
+    subgraph R[Retrieval Service]
+        D[Dense Search]
+        B[BM25 Search]
+        D --> N[Score Normalisation]
+        B --> N
+        N --> F[Weighted Fusion]
+        F --> T[Top K Results]
+    end
+
+    Q -->|Vector search results| D
+    Q -->|Chunk payloads| B
+    T -->|HTTP response| C
+```
+
+Indexing will remain responsible for preparing and storing
+the searchable document representations, while Retrieval
+will continue performing read operations.
+
+### C. Interfaces
+
+The existing POST /search endpoint will be retained.
+
+The request and response structures will remain unchanged.
+However, the returned score will represent combined relevance
+rather than cosine similarity alone.
+
+No additional events or changes to the Qdrant payload structure
+are required for this feature.
+
+### D. Technical approach
+
+Dense retrieval will continue using the existing embedding
+model and cosine similarity.
+
+For lexical retrieval, the Retrieval service will obtain
+indexed chunk texts from Qdrant using its scroll operation
+and calculate BM25 scores.
+
+Both methods will initially return up to 20 candidates.
+The scores will be normalised relative to the maximum
+positive score of their respective candidate sets.
+
+Candidates without a positive score or absent from one
+of the result sets will receive zero for that method.
+
+The initial fusion weights will be:
+
+- Dense retrieval: 0.5
+- BM25: 0.5
+
+The combined score will be calculated as:
+
+Hybrid score = 0.5 * Dense score + 0.5 * BM25 score
+
+The candidates will then be ranked using their combined
+scores, returning the requested top-k results.
+
+We considered introducing a separate search engine, but
+decided against it due to the relatively small corpus and
+the additional deployment and synchronisation complexity.
+
+
+### E. Implementation plan
+
+| Task | Issue | Owner | Estimate |
+|---|---|---|---:|
+| Hybrid Search design | #20 | Marco | 0.25 days |
+| BM25 implementation and testing | #25 | Marco | 0.5 days |
+| Weighted fusion and testing | #26 | Marco | 0.5 days |
+| Comparative retrieval evaluation | #25, #26 | Marco | 0.25 days |
+| Final chunking selection and integration | #42 | Marco | 0.5 days |
+
+### F. Verification
+
+Unit tests will be added to verify BM25 scoring, score
+normalisation and weighted fusion.
+
+Dense and hybrid retrieval will be compared using the same
+corpus, embedding model and evidence catalogue.
+
+The main evaluation criterion will be the number of questions
+for which all expected evidence is recovered within the
+first five results.
+
+We will also verify that the existing search endpoint remains
+compatible with Chat and that citation metadata is preserved.
+
+The final system will be evaluated using independent demo
+questions to assess answer correctness and citation quality.
+
+## Tier 1 - User Authentication and Session Management
+
+Design pending documentation by the feature owner.
