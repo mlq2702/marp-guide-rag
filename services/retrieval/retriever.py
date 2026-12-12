@@ -2,7 +2,7 @@ from bm25 import rank_bm25_chunks
 from fusion import weighted_fusion
 from vector_store import fetch_indexed_chunks
 
-COLLECTION_NAME = "marp_chunks"
+COLLECTION_NAME = "marp_chunks_v2"
 CANDIDATE_LIMIT = 20
 DENSE_WEIGHT = 0.5
 

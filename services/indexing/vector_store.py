@@ -1,7 +1,7 @@
 import uuid
 from qdrant_client import QdrantClient, models
 
-COLLECTION_NAME = "marp_chunks"
+COLLECTION_NAME = "marp_chunks_v2"
 
 def connect_qdrant(url="http://localhost:6333"):
     #connect to vector database
