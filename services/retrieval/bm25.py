@@ -73,3 +73,26 @@ def calculate_bm25_scores(query, texts, k1=1.5, b=0.75):
         scores.append(score)
 
     return scores
+
+def rank_bm25_chunks(query, chunks, top_k=20):
+    texts = [
+        chunk.payload["text"]
+        for chunk in chunks
+    ]
+
+    scores = calculate_bm25_scores(query, texts)
+
+    # Keep only chunks with matching query terms
+    ranked = [
+        (chunk, score)
+        for chunk, score in zip(chunks, scores)
+        if score > 0
+    ]
+
+    # Sort by score and use the chunk ID to break ties
+    ranked.sort(
+        key=lambda item: (-item[1], str(item[0].id))
+    )
+
+    return ranked[:top_k]
+
