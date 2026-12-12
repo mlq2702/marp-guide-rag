@@ -60,3 +60,49 @@ Related issues:
 
 - #22 - Improve Service Logging
 - #23 - Establish Continuous Integration Pipeline (progress made)
+
+
+## 11 December 2026
+
+### Marco
+
+#### Work completed
+
+First, I worked on evaluating the existing chunking
+strategy and found that approximately 27% of the generated
+chunks exceeded the embedding model's token limit.
+
+Then an implementation of different preprocessing and
+chunking strategies was done, adding unit tests alongside their
+implementation. Also, a catalogue of questions
+with their corresponding expected evidence to compare the
+retrieval effectiveness of each strategy was created.
+
+#### Issues encountered
+
+Although the new chunking strategies prevented truncation,
+the retrieval results did not necessarily improve.
+
+While investigating the questions that failed, I also
+noticed that one of them had retrieved the correct
+information from a different document than the one specified
+in the evaluation catalogue. I added this alternative source
+to a revised catalogue and re-evaluated the previous results.
+
+#### Current progress
+
+All 25 Indexing unit tests have passed locally. The
+sentence-aware strategy has also been verified against
+the original corpus, producing 981 chunks without exceeding
+the model's token limit.
+
+The experimental findings have been documented in
+[Chunking Evaluation](chunking-evaluation.md).
+
+The new chunking strategies have not yet been integrated
+into the Indexing pipeline. The final strategy will be
+selected after evaluating Hybrid Search.
+
+Related issues:
+
+- #42 - Improve Chunking Strategy and Validate Embedding Token Limits
