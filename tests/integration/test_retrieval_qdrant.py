@@ -10,7 +10,7 @@ import retriever
 @pytest.fixture
 def qdrant(monkeypatch):
     client = QdrantClient(
-        url="http://localhost:16333",
+        url="http://127.0.0.1:16333",
         timeout=5
     )
 
