@@ -4,6 +4,9 @@ import sys
 import uuid
 from pathlib import Path
 
+from statistics import median
+from time import perf_counter
+
 from qdrant_client import QdrantClient, models
 from sentence_transformers import SentenceTransformer
 
@@ -15,6 +18,13 @@ from indexer import chunk_document, generate_embeddings
 from preprocessing import clean_document, remove_cover_page
 from token_chunking import chunk_document_token_aware
 from sentence_chunking import chunk_document_sentence_aware
+
+sys.path.insert(0, str(ROOT / "services" / "retrieval"))
+
+from bm25 import rank_bm25_chunks
+from fusion import weighted_fusion
+from vector_store import fetch_indexed_chunks
+from retriever import CANDIDATE_LIMIT, DENSE_WEIGHT
 
 def normalise(text):
     return " ".join(text.casefold().split())
@@ -30,8 +40,44 @@ def matches_evidence(chunk, evidence):
     )
 
 
+def evaluate_hits(question, hits, retrieval_ms, mode):
+    found = 0
+    groups = question["evidence_groups"]
+
+    #checks whether each expected fact is present in at least one of the retrieved chunks
+    for group in groups:
+        if any(
+            matches_evidence(hit.payload, evidence)
+            for hit in hits
+            for evidence in group["alternatives"]
+        ):
+            found += 1
+
+    passed = found == len(groups)
+
+    print(
+        f"{question['id']} [{mode}]: "
+        f"{found}/{len(groups)} evidences found "
+        f"- {'PASS' if passed else 'FAIL'} "
+        f"({retrieval_ms:.2f} ms)"
+    )
+
+    return {
+        "id": question["id"],
+        "split": question["split"],
+        "question": question["question"],
+        "evidence_found": found,
+        "evidence_expected": len(groups),
+        "passed": passed,
+        "retrieval_ms": retrieval_ms,
+        "retrieved_chunks": [
+            hit.payload for hit in hits
+        ]
+    }
+
+
 def evaluate_strategy(client, model, documents, questions,
-                      query_vectors, strategy):
+                      query_vectors, strategy, compare_hybrid=False):
 
     chunks = []
 
@@ -100,49 +146,78 @@ def evaluate_strategy(client, model, documents, questions,
             exact=True
         ).count == len(chunks)
 
-        results = []
+        results = {
+            "dense": [],
+            "hybrid": []
+        }
 
         for question, vector in zip(questions, query_vectors):
 
+            search_options = {
+                "collection_name": collection,
+                "query": vector,
+                "with_payload": True,
+                "search_params": models.SearchParams(exact=True)
+            }
+
+            #dense search baseline
+            start = perf_counter()
+
             hits = client.query_points(
-                collection_name=collection,
-                query=vector,
                 limit=5,
-                with_payload=True,
-                search_params=models.SearchParams(exact=True)
+                **search_options
             ).points
 
-            found = 0
-            groups = question["evidence_groups"]
+            retrieval_ms = (perf_counter() - start) * 1000
 
-            #check whether each expected fact is present in at least one of the retrieved chunks
-            for group in groups:
-                if any(
-                    matches_evidence(hit.payload, evidence)
-                    for hit in hits
-                    for evidence in group["alternatives"]
-                ):
-                    found += 1
-
-            passed = found == len(groups)
-
-            print(
-                f"{question['id']}: "
-                f"{found}/{len(groups)} evidences found "
-                f"- {'PASS' if passed else 'FAIL'}"
+            results["dense"].append(
+                evaluate_hits(
+                    question, hits, retrieval_ms, "dense"
+                )
             )
 
-            results.append({
-                "id": question["id"],
-                "split": question["split"],
-                "question": question["question"],
-                "evidence_found": found,
-                "evidence_expected": len(groups),
-                "passed": passed,
-                "retrieved_chunks": [
-                    hit.payload for hit in hits
+            if compare_hybrid:
+                #hybrid search using the same query embedding
+                start = perf_counter()
+
+                dense_points = client.query_points(
+                    limit=CANDIDATE_LIMIT,
+                    **search_options
+                ).points
+
+                dense_candidates = [
+                    (point, point.score)
+                    for point in dense_points
                 ]
-            })
+
+                indexed_chunks = fetch_indexed_chunks(
+                    client, collection
+                )
+
+                bm25_candidates = rank_bm25_chunks(
+                    question["question"],
+                    indexed_chunks,
+                    CANDIDATE_LIMIT
+                )
+
+                fused_results = weighted_fusion(
+                    dense_candidates,
+                    bm25_candidates,
+                    top_k=5,
+                    dense_weight=DENSE_WEIGHT
+                )
+
+                retrieval_ms = (perf_counter() - start) * 1000
+
+                hits = [
+                    point for point, _ in fused_results
+                ]
+
+                results["hybrid"].append(
+                    evaluate_hits(
+                        question, hits, retrieval_ms, "hybrid"
+                    )
+                )
 
         return results
 
@@ -157,6 +232,22 @@ def main():
     corpus_path = Path(sys.argv[1])
     catalogue_path = Path(sys.argv[2])
     output_path = Path(sys.argv[3])
+
+    compare_hybrid = "--hybrid" in sys.argv[4:]
+
+    if output_path.exists():
+        raise FileExistsError(output_path)
+
+    strategies = (
+        ("baseline", "sentence_aware")
+        if compare_hybrid
+        else (
+            "baseline",
+            "improved",
+            "without_covers",
+            "sentence_aware"
+        )
+    )
 
     raw_corpus = corpus_path.read_bytes()
     documents = json.loads(raw_corpus)
@@ -186,9 +277,16 @@ def main():
         for question in questions
     ]
 
-    client = QdrantClient(url="http://localhost:6333", timeout=60)
+    qdrant_url = (
+        "http://127.0.0.1:16333"
+        if compare_hybrid
+        else "http://127.0.0.1:6333"
+    )
+
+    client = QdrantClient(url=qdrant_url, timeout=60)
 
     results = {
+        "qdrant_url": qdrant_url,
         "corpus_sha256": corpus_hash,
         "catalogue_sha256": hashlib.sha256(
             catalogue_path.read_bytes()
@@ -197,28 +295,34 @@ def main():
         "top_k": 5
     }
 
+    if compare_hybrid:
+        results["candidate_limit"] = CANDIDATE_LIMIT
+        results["dense_weight"] = DENSE_WEIGHT
+        results["bm25_weight"] = 1 - DENSE_WEIGHT
+
+    result_names = []
+
     try:
-        for strategy in (
-            "baseline",
-            "improved",
-            "without_covers",
-            "sentence_aware"
-        ):
-            results[strategy] = evaluate_strategy(
+        for strategy in strategies:
+            strategy_results = evaluate_strategy(
                 client, model, documents, questions,
-                query_vectors, strategy
+                query_vectors, strategy, compare_hybrid
             )
+
+            results[strategy] = strategy_results["dense"]
+            result_names.append(strategy)
+
+            if compare_hybrid:
+                hybrid_name = f"{strategy}_hybrid"
+
+                results[hybrid_name] = strategy_results["hybrid"]
+                result_names.append(hybrid_name)
     finally:
         client.close()
 
     print("\n--- RETRIEVAL EVALUATION ---")
 
-    for strategy in (
-        "baseline",
-        "improved",
-        "without_covers",
-        "sentence_aware"
-    ):
+    for strategy in result_names:
         rows = results[strategy]
         passed = sum(row["passed"] for row in rows)
 
@@ -242,6 +346,17 @@ def main():
             f"Evaluation set: "
             f"{evaluation_passed}/{len(evaluation)} passed"
         )
+
+        median_latency = median(
+            row["retrieval_ms"] for row in rows
+        )
+
+        print(
+            f"Median retrieval latency: "
+            f"{median_latency:.2f} ms"
+        )
+
+        print()
 
     with output_path.open("x", encoding="utf-8") as file:
         json.dump(results, file, indent=2, ensure_ascii=False)
