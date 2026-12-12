@@ -1,0 +1,516 @@
+{
+  "qdrant_url": "http://127.0.0.1:16333",
+  "corpus_sha256": "680147a8c4c5823035f8d7b0aa8c59e7aada97c954b9ad34ba88ee37f3cd79ca",
+  "catalogue_sha256": "792083900aeeb6ed5896ed8ac658ed4a8ee6b8335578cb0e31dae64ffd93b25a",
+  "model": "all-MiniLM-L6-v2",
+  "top_k": 5,
+  "candidate_limit": 20,
+  "dense_weight": 0.5,
+  "bm25_weight": 0.5,
+  "strategies": {
+    "baseline": {
+      "passed": 11,
+      "total": 13,
+      "evaluation_passed": 9,
+      "evaluation_total": 10,
+      "median_retrieval_ms": 19.23720000195317,
+      "questions": [
+        {
+          "id": "Q01",
+          "split": "development",
+          "question": "What are the grounds for an academic appeal, apart from academic judgement?",
+          "evidence_found": 3,
+          "evidence_expected": 3,
+          "passed": true,
+          "retrieval_ms": 16.521099998499267
+        },
+        {
+          "id": "Q02",
+          "split": "development",
+          "question": "What are the normal minimum and maximum registration periods for a full-time PhD?",
+          "evidence_found": 1,
+          "evidence_expected": 2,
+          "passed": false,
+          "retrieval_ms": 15.80350000585895
+        },
+        {
+          "id": "Q03",
+          "split": "development",
+          "question": "What is the standard penalty for postgraduate coursework submitted two days late without an agreed extension?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 4.691699999966659
+        },
+        {
+          "id": "Q04",
+          "split": "evaluation",
+          "question": "Under PR 2.4.1, what mandatory training must research students complete within their first six months?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 26.78060000471305
+        },
+        {
+          "id": "Q05",
+          "split": "evaluation",
+          "question": "I learned something more than five years before starting my course. Can it still count towards recognition of prior learning?",
+          "evidence_found": 0,
+          "evidence_expected": 2,
+          "passed": false,
+          "retrieval_ms": 28.267900008358993
+        },
+        {
+          "id": "Q06",
+          "split": "evaluation",
+          "question": "Under the 2026-27 postgraduate taught assessment regulations, what is the general maximum number of Level 7 Masters credits that may be compensated?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 30.07810001145117
+        },
+        {
+          "id": "Q07",
+          "split": "evaluation",
+          "question": "Under the 2025-26 postgraduate taught assessment regulations, what is the normal maximum number of credits that may be condoned in a Masters programme?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 4.651699986425228
+        },
+        {
+          "id": "Q08",
+          "split": "evaluation",
+          "question": "Do my first-year Level 4 marks normally count towards the final classification of a Lancaster undergraduate degree?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 4.910899995593354
+        },
+        {
+          "id": "Q09",
+          "split": "evaluation",
+          "question": "In the 2026-27 MBChB regulations, how many stations must normally be passed in a standard 14-station OSCE in Years 2\u20134?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 19.23720000195317
+        },
+        {
+          "id": "Q10",
+          "split": "evaluation",
+          "question": "What is the maximum duration of a single period of intercalation for taught students, excluding parental leave?",
+          "evidence_found": 2,
+          "evidence_expected": 2,
+          "passed": true,
+          "retrieval_ms": 22.808300011092797
+        },
+        {
+          "id": "Q11",
+          "split": "evaluation",
+          "question": "What happens to my right to anonymous marking if I visibly put my name on the assessment?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 4.934800002956763
+        },
+        {
+          "id": "Q12",
+          "split": "evaluation",
+          "question": "How do the Academic Integrity Regulations classify undeclared language-model-generated or improved work submitted to gain marks?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 24.474399993778206
+        },
+        {
+          "id": "Q13",
+          "split": "evaluation",
+          "question": "Under AD 4.6.1, how long must Lancaster alumni normally have been graduates to be considered for a PhD by published work?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 22.732299999915995
+        }
+      ]
+    },
+    "baseline_hybrid": {
+      "passed": 10,
+      "total": 13,
+      "evaluation_passed": 8,
+      "evaluation_total": 10,
+      "median_retrieval_ms": 180.67830000654794,
+      "questions": [
+        {
+          "id": "Q01",
+          "split": "development",
+          "question": "What are the grounds for an academic appeal, apart from academic judgement?",
+          "evidence_found": 3,
+          "evidence_expected": 3,
+          "passed": true,
+          "retrieval_ms": 215.7557999889832
+        },
+        {
+          "id": "Q02",
+          "split": "development",
+          "question": "What are the normal minimum and maximum registration periods for a full-time PhD?",
+          "evidence_found": 1,
+          "evidence_expected": 2,
+          "passed": false,
+          "retrieval_ms": 215.1670000021113
+        },
+        {
+          "id": "Q03",
+          "split": "development",
+          "question": "What is the standard penalty for postgraduate coursework submitted two days late without an agreed extension?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 172.0900999935111
+        },
+        {
+          "id": "Q04",
+          "split": "evaluation",
+          "question": "Under PR 2.4.1, what mandatory training must research students complete within their first six months?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 125.09190000128001
+        },
+        {
+          "id": "Q05",
+          "split": "evaluation",
+          "question": "I learned something more than five years before starting my course. Can it still count towards recognition of prior learning?",
+          "evidence_found": 0,
+          "evidence_expected": 2,
+          "passed": false,
+          "retrieval_ms": 231.44950000278186
+        },
+        {
+          "id": "Q06",
+          "split": "evaluation",
+          "question": "Under the 2026-27 postgraduate taught assessment regulations, what is the general maximum number of Level 7 Masters credits that may be compensated?",
+          "evidence_found": 0,
+          "evidence_expected": 1,
+          "passed": false,
+          "retrieval_ms": 180.39910000516102
+        },
+        {
+          "id": "Q07",
+          "split": "evaluation",
+          "question": "Under the 2025-26 postgraduate taught assessment regulations, what is the normal maximum number of credits that may be condoned in a Masters programme?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 194.03379999857862
+        },
+        {
+          "id": "Q08",
+          "split": "evaluation",
+          "question": "Do my first-year Level 4 marks normally count towards the final classification of a Lancaster undergraduate degree?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 154.25669999967795
+        },
+        {
+          "id": "Q09",
+          "split": "evaluation",
+          "question": "In the 2026-27 MBChB regulations, how many stations must normally be passed in a standard 14-station OSCE in Years 2\u20134?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 223.41380000580102
+        },
+        {
+          "id": "Q10",
+          "split": "evaluation",
+          "question": "What is the maximum duration of a single period of intercalation for taught students, excluding parental leave?",
+          "evidence_found": 2,
+          "evidence_expected": 2,
+          "passed": true,
+          "retrieval_ms": 160.4278000013437
+        },
+        {
+          "id": "Q11",
+          "split": "evaluation",
+          "question": "What happens to my right to anonymous marking if I visibly put my name on the assessment?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 180.67830000654794
+        },
+        {
+          "id": "Q12",
+          "split": "evaluation",
+          "question": "How do the Academic Integrity Regulations classify undeclared language-model-generated or improved work submitted to gain marks?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 208.84819999628235
+        },
+        {
+          "id": "Q13",
+          "split": "evaluation",
+          "question": "Under AD 4.6.1, how long must Lancaster alumni normally have been graduates to be considered for a PhD by published work?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 180.55970000568777
+        }
+      ]
+    },
+    "sentence_aware": {
+      "passed": 11,
+      "total": 13,
+      "evaluation_passed": 8,
+      "evaluation_total": 10,
+      "median_retrieval_ms": 17.330800008494407,
+      "questions": [
+        {
+          "id": "Q01",
+          "split": "development",
+          "question": "What are the grounds for an academic appeal, apart from academic judgement?",
+          "evidence_found": 3,
+          "evidence_expected": 3,
+          "passed": true,
+          "retrieval_ms": 17.330800008494407
+        },
+        {
+          "id": "Q02",
+          "split": "development",
+          "question": "What are the normal minimum and maximum registration periods for a full-time PhD?",
+          "evidence_found": 2,
+          "evidence_expected": 2,
+          "passed": true,
+          "retrieval_ms": 18.99139999295585
+        },
+        {
+          "id": "Q03",
+          "split": "development",
+          "question": "What is the standard penalty for postgraduate coursework submitted two days late without an agreed extension?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 28.45200001320336
+        },
+        {
+          "id": "Q04",
+          "split": "evaluation",
+          "question": "Under PR 2.4.1, what mandatory training must research students complete within their first six months?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 4.672399998526089
+        },
+        {
+          "id": "Q05",
+          "split": "evaluation",
+          "question": "I learned something more than five years before starting my course. Can it still count towards recognition of prior learning?",
+          "evidence_found": 0,
+          "evidence_expected": 2,
+          "passed": false,
+          "retrieval_ms": 4.69370000064373
+        },
+        {
+          "id": "Q06",
+          "split": "evaluation",
+          "question": "Under the 2026-27 postgraduate taught assessment regulations, what is the general maximum number of Level 7 Masters credits that may be compensated?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 18.510199995944276
+        },
+        {
+          "id": "Q07",
+          "split": "evaluation",
+          "question": "Under the 2025-26 postgraduate taught assessment regulations, what is the normal maximum number of credits that may be condoned in a Masters programme?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 16.201700011151843
+        },
+        {
+          "id": "Q08",
+          "split": "evaluation",
+          "question": "Do my first-year Level 4 marks normally count towards the final classification of a Lancaster undergraduate degree?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 15.981799995643087
+        },
+        {
+          "id": "Q09",
+          "split": "evaluation",
+          "question": "In the 2026-27 MBChB regulations, how many stations must normally be passed in a standard 14-station OSCE in Years 2\u20134?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 4.423500009579584
+        },
+        {
+          "id": "Q10",
+          "split": "evaluation",
+          "question": "What is the maximum duration of a single period of intercalation for taught students, excluding parental leave?",
+          "evidence_found": 2,
+          "evidence_expected": 2,
+          "passed": true,
+          "retrieval_ms": 14.450700007728301
+        },
+        {
+          "id": "Q11",
+          "split": "evaluation",
+          "question": "What happens to my right to anonymous marking if I visibly put my name on the assessment?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 27.413200004957616
+        },
+        {
+          "id": "Q12",
+          "split": "evaluation",
+          "question": "How do the Academic Integrity Regulations classify undeclared language-model-generated or improved work submitted to gain marks?",
+          "evidence_found": 0,
+          "evidence_expected": 1,
+          "passed": false,
+          "retrieval_ms": 25.198299990734085
+        },
+        {
+          "id": "Q13",
+          "split": "evaluation",
+          "question": "Under AD 4.6.1, how long must Lancaster alumni normally have been graduates to be considered for a PhD by published work?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 29.9512999918079
+        }
+      ]
+    },
+    "sentence_aware_hybrid": {
+      "passed": 11,
+      "total": 13,
+      "evaluation_passed": 8,
+      "evaluation_total": 10,
+      "median_retrieval_ms": 187.4078999971971,
+      "questions": [
+        {
+          "id": "Q01",
+          "split": "development",
+          "question": "What are the grounds for an academic appeal, apart from academic judgement?",
+          "evidence_found": 3,
+          "evidence_expected": 3,
+          "passed": true,
+          "retrieval_ms": 210.61619999818504
+        },
+        {
+          "id": "Q02",
+          "split": "development",
+          "question": "What are the normal minimum and maximum registration periods for a full-time PhD?",
+          "evidence_found": 2,
+          "evidence_expected": 2,
+          "passed": true,
+          "retrieval_ms": 188.31139999383595
+        },
+        {
+          "id": "Q03",
+          "split": "development",
+          "question": "What is the standard penalty for postgraduate coursework submitted two days late without an agreed extension?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 191.39970000833273
+        },
+        {
+          "id": "Q04",
+          "split": "evaluation",
+          "question": "Under PR 2.4.1, what mandatory training must research students complete within their first six months?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 187.4078999971971
+        },
+        {
+          "id": "Q05",
+          "split": "evaluation",
+          "question": "I learned something more than five years before starting my course. Can it still count towards recognition of prior learning?",
+          "evidence_found": 0,
+          "evidence_expected": 2,
+          "passed": false,
+          "retrieval_ms": 165.3158999979496
+        },
+        {
+          "id": "Q06",
+          "split": "evaluation",
+          "question": "Under the 2026-27 postgraduate taught assessment regulations, what is the general maximum number of Level 7 Masters credits that may be compensated?",
+          "evidence_found": 0,
+          "evidence_expected": 1,
+          "passed": false,
+          "retrieval_ms": 214.89129999827128
+        },
+        {
+          "id": "Q07",
+          "split": "evaluation",
+          "question": "Under the 2025-26 postgraduate taught assessment regulations, what is the normal maximum number of credits that may be condoned in a Masters programme?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 183.9443999924697
+        },
+        {
+          "id": "Q08",
+          "split": "evaluation",
+          "question": "Do my first-year Level 4 marks normally count towards the final classification of a Lancaster undergraduate degree?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 200.11830001021735
+        },
+        {
+          "id": "Q09",
+          "split": "evaluation",
+          "question": "In the 2026-27 MBChB regulations, how many stations must normally be passed in a standard 14-station OSCE in Years 2\u20134?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 182.33389999659266
+        },
+        {
+          "id": "Q10",
+          "split": "evaluation",
+          "question": "What is the maximum duration of a single period of intercalation for taught students, excluding parental leave?",
+          "evidence_found": 2,
+          "evidence_expected": 2,
+          "passed": true,
+          "retrieval_ms": 204.27080000808928
+        },
+        {
+          "id": "Q11",
+          "split": "evaluation",
+          "question": "What happens to my right to anonymous marking if I visibly put my name on the assessment?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 175.3764000022784
+        },
+        {
+          "id": "Q12",
+          "split": "evaluation",
+          "question": "How do the Academic Integrity Regulations classify undeclared language-model-generated or improved work submitted to gain marks?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 184.59280001115985
+        },
+        {
+          "id": "Q13",
+          "split": "evaluation",
+          "question": "Under AD 4.6.1, how long must Lancaster alumni normally have been graduates to be considered for a PhD by published work?",
+          "evidence_found": 1,
+          "evidence_expected": 1,
+          "passed": true,
+          "retrieval_ms": 145.25750000029802
+        }
+      ]
+    }
+  }
+}

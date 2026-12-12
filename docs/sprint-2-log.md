@@ -22,7 +22,7 @@ Another issue came about while building the Docker images for Indexing and Retri
 
 So far, all 30 automated tests (13 of them added during this sprint) have passed, and the health endpoints have been verified through Docker. However, further testing regarding the actual functionality of each service and their integration is still needed.
 
-The initial CI pipeline has been integrated into develop, while the health endpoints PR is currently pending review.
+The initial CI pipeline has been integrated into develop.
 
 Related issues:
 
@@ -51,8 +51,6 @@ This also made me realise that the interaction with the external LLM provider co
 #### Current progress
 
 So far, all 35 automated tests (18 of them added during this sprint) have passed. The changes regarding Indexing reliability and service logging have also been verified through Docker, although recovery from an actual RabbitMQ failure hasn't been tested yet.
-
-The changes haven't been integrated into develop yet, as the health endpoints PR is still pending review.
 
 The next step will be to work on the design and implementation of Hybrid Search, alongside its corresponding tests.
 
@@ -105,4 +103,40 @@ selected after evaluating Hybrid Search.
 
 Related issues:
 
+- #42 - Improve Chunking Strategy and Validate Embedding Token Limits
+
+## 12 December 2026
+
+### Marco
+
+#### Work completed
+
+Initially, I worked on introducing integration testing into our existing CI pipeline. So, an isolated Docker Compose configuration for Qdrant and implemented a test to verify retrieval ranking, result limits and source metadata was created. The integration testing pipeline was subsequently approved and merged into develop through PR #44.
+
+Following that, I implemented BM25, paginated retrieval of indexed chunks, score normalisation and weighted fusion. Alongside these implementations, I added unit tests and an integration test to verify that lexical retrieval could change the original dense ranking.
+
+Then, I extended the existing retrieval evaluation script to compare dense and hybrid search using the original and sentence-aware chunking strategies. Based on those results, I integrated sentence-aware chunking into Indexing and created a versioned Qdrant collection. I also implemented a migration script that allowed me to reindex all 18 existing document versions without modifying the original collection.
+
+#### Issues encountered
+
+During the retrieval evaluation, I noticed that Hybrid Search was taking approximately 20 to 22 seconds per query. This seemed to be a significant limitation of retrieving the complete indexed corpus for BM25. But, further investigation showed that requests to Qdrant through localhost were consistently taking approximately two seconds. After switching to 127.0.0.1, the median retrieval latency of the selected configuration decreased to 187.41 ms.
+
+Another unexpected issue was that Hybrid Search did not improve the overall retrieval success rate. Although it recovered evidence that dense search missed in one question, it also displaced relevant evidence in another. Based on this I decided to retain equal fusion weights rather than repeatedly adjust them against the existing evaluation catalogue.
+
+#### Current progress
+
+The new Indexing and Retrieval implementations have passed 26 Indexing unit tests, 14 Retrieval unit tests and two integration tests and the corresponding CI executions have also passed.
+
+All 18 document versions were migrated successfully, resulting in 981 chunks, none of which exceed the embedding model's token limit.
+
+The actual Retrieval implementation reproduced the experimental results of 11/13 answerable questions and 8/10 evaluation questions.
+
+Further work is required regarding answer generation, citation accuracy, fallback behaviour and end-to-end testing.
+
+Related issues:
+
+- #20 - Hybrid Search Design
+- #23 - Establish Continuous Integration Pipeline
+- #25 - BM25 Search
+- #26 - Weighted Fusion
 - #42 - Improve Chunking Strategy and Validate Embedding Token Limits

@@ -111,7 +111,7 @@ docker compose logs --tail=30 indexing
 To check how many chunks are currently stored in Qdrant:
 
 ```powershell
-(Invoke-RestMethod "http://localhost:6333/collections/marp_chunks").result.points_count
+(Invoke-RestMethod "http://127.0.0.1:6333/collections/marp_chunks_v2").result.points_count
 ```
 
 Wait until document processing has completed before submitting questions. The number of stored chunks may vary depending on the documents discovered.
@@ -152,3 +152,40 @@ The response contains an LLM-generated answer and citations referencing the retr
 Sprint 1 implements PDF discovery, text extraction, vector indexing, semantic retrieval and RAG-based question answering.
 
 Current limitations include basic word-based chunking, vector-only retrieval and citation quality that may vary depending on the retrieved excerpts. Further improvements are planned for subsequent development.
+
+### Migrating an existing Sprint 1 installation
+
+Sprint 2 introduces sentence-aware chunking and uses the
+`marp_chunks_v2` Qdrant collection.
+
+For an existing installation containing the original `marp_chunks`
+collection, the documents must be reindexed before starting the
+updated Indexing and Retrieval services.
+
+Stop the existing application services before performing the migration to prevent concurrent indexing operations.
+
+With the required Python dependencies installed, start only
+the existing Qdrant and Extraction infrastructure:
+
+```powershell
+docker compose up -d --no-build qdrant extraction
+```
+
+Once both services are available, execute:
+
+```powershell
+python scripts/reindex_documents.py
+```
+
+The script retrieves existing document versions from Extraction,
+reuses the current Indexing pipeline and stores the resulting
+chunks in the new collection.
+
+The original collection is preserved. The script refuses to
+overwrite an existing target collection.
+
+If the migration fails, inspect the partially created collection
+before attempting recovery.
+
+Fresh installations do not require this migration. Their documents
+are indexed through the normal event-driven pipeline.

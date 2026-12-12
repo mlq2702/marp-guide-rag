@@ -7,8 +7,8 @@ Related issues: #20, #25, #26, #42
 
 ### A. Feature description
 
-The current Retrieval service relies exclusively on semantic
-similarity. During the chunking experiments, we found that
+At the start of Sprint 2, the Retrieval service relied
+exclusively on semantic similarity. During the chunking experiments, we found that
 some relevant chunks were not retrieved despite containing
 the information required to answer the question.
 
@@ -114,7 +114,7 @@ The initial fusion weights will be:
 
 The combined score will be calculated as:
 
-Hybrid score = 0.5 * Dense score + 0.5 * BM25 score
+Hybrid score = 0.5 * normalised dense score + 0.5 * normalised BM25 score
 
 The candidates will then be ranked using their combined
 scores, returning the requested top-k results.
@@ -151,6 +151,37 @@ compatible with Chat and that citation metadata is preserved.
 
 The final system will be evaluated using independent demo
 questions to assess answer correctness and citation quality.
+
+
+### G. Implementation outcome
+
+Hybrid Search has been implemented within the existing Retrieval
+service, without introducing additional microservices or databases.
+
+The implementation includes:
+
+- `bm25.py`: Lexical scoring and candidate ranking.
+- `vector_store.py`: Paginated retrieval of indexed chunk payloads.
+- `fusion.py`: Score normalisation and weighted fusion.
+- `retriever.py`: Coordination of dense and lexical retrieval.
+
+The existing API request and response structures have been preserved.
+
+Following the comparative evaluation, sentence-aware chunking
+with preprocessing was selected and integrated into Indexing.
+Both services now use the `marp_chunks_v2` collection.
+
+All 14 Retrieval unit tests, 26 Indexing unit tests and two
+integration tests passed. The corresponding CI executions
+also passed.
+
+The selected configuration recovered all required evidence for
+11 out of 13 answerable questions, with a median retrieval
+latency of 187.41 ms in the local evaluation.
+
+Full Docker deployment and independent evaluation of answer
+correctness and citation accuracy remain pending.
+
 
 ## Tier 1 - User Authentication and Session Management
 
