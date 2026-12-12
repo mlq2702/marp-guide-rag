@@ -106,3 +106,39 @@ selected after evaluating Hybrid Search.
 Related issues:
 
 - #42 - Improve Chunking Strategy and Validate Embedding Token Limits
+
+
+## 11-12 December 2026
+
+### Moustafa
+
+#### Work completed
+
+Initially, I worked on reviewing and simplifying the Ingestion service based on the feedback received during the first presentation. I removed unnecessary code and improved the service logging using Python's logging module.
+
+Following that, I removed the separate outbox implementation and moved the publishing information into the existing documents table. This reduced the overall amount of code while keeping the ability to retry failed publishing operations.
+
+I also added nine automated tests covering PDF discovery, document storage, duplicate prevention, event publishing, failure recovery and database migration. These tests were incorporated into the existing CI pipeline.
+
+Finally, I rebuilt the Ingestion Docker image and verified its communication with RabbitMQ.
+
+#### Issues encountered
+
+While removing the outbox, I noticed that the existing database contained 18 pending events. To avoid losing these events, I implemented a migration function and tested it using a database backup. All 19 documents and 18 pending events were successfully preserved.
+
+Another issue occurred during RabbitMQ integration testing because the temporary queue configuration was not supported by the installed version of RabbitMQ. After changing the test queue to a durable queue, the integration test passed.
+
+#### Current progress
+
+So far, all nine automated Ingestion tests have passed locally and through the CI pipeline. The updated Ingestion service has also been verified through Docker, successfully publishing 18 document discovery events to RabbitMQ.
+
+The changes have been pushed to sprint2/ingestion-cleanup but have not yet been integrated into develop.
+
+The next step will be to work on the design and implementation of user authentication and session management, alongside the corresponding tests.
+
+Related issues:
+
+- #22 - Improve Service Logging (progress made)
+- #23 - Establish Continuous Integration Pipeline (progress made)
+- #33 - Review and simplify Ingestion code
+- #34 - Review the Ingestion outbox and RabbitMQ publishing
