@@ -12,15 +12,15 @@ similarity. During the chunking experiments, we found that
 some relevant chunks were not retrieved despite containing
 the information required to answer the question.
 
-Hybrid Search aims to address this limitation by combining
+So, Hybrid Search aims to address this limitation by combining
 dense retrieval with lexical retrieval using BM25.
 
 #### User stories and acceptance criteria
 
 **User story 1**
 
-As a student, I want to find regulations containing specific
-terms so that I can retrieve precise information.
+A student wants to find regulations containing specific
+terms so that they can retrieve precise information.
 
 Acceptance criteria:
 
@@ -71,6 +71,18 @@ will continue performing read operations.
 ### C. Interfaces
 
 The existing POST /search endpoint will be retained.
+
+Although GET would also be suitable since the search operation
+does not modify the indexed documents, we chose POST to send
+natural language queries and search parameters through a
+structured JSON request body.
+
+This also makes it more convenient to extend the request with
+additional search parameters, such as filters or fusion weights,
+without including the query text in the URL.
+
+One disadvantage of this approach is that POST does not benefit
+from conventional HTTP caching as easily as GET.
 
 The request and response structures will remain unchanged.
 However, the returned score will represent combined relevance
@@ -142,4 +154,4 @@ questions to assess answer correctness and citation quality.
 
 ## Tier 1 - User Authentication and Session Management
 
-Design pending documentation by the feature owner.
+Design pending.
