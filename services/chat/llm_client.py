@@ -1,6 +1,8 @@
 import os
 import requests
+import logging
 
+logger = logging.getLogger(__name__)
 
 def generate_answer(question, chunks):
     api_key = os.environ["OPENROUTER_API_KEY"]
@@ -15,7 +17,7 @@ def generate_answer(question, chunks):
         for i, chunk in enumerate(chunks, start=1)
     )
 
-    #sending question and context 
+    #sending question and context
     response = requests.post(
         "https://openrouter.ai/api/v1/chat/completions",
         headers={
@@ -38,12 +40,16 @@ def generate_answer(question, chunks):
                         "For example, prefer 2026-27 over 2025-26 when no year is specified "
                         "and both versions apply to the question. "
                         "Do not combine conflicting regulations from different academic years. "
+                        "Preserve important conditions, exceptions and qualifications "
+                        "stated in the regulations. "
+                        "Distinguish between eligibility requirements, grounds, "
+                        "procedures and outcomes. "
 
                         "Support factual claims with citations using the exact source numbers "
                         "provided in the context. "
                         "Place citations immediately after the claims they support. "
                         "Use individual references such as [1] and [2]. "
-                        "For example: Students must submit their appeal within ten working days [1]. "
+                        "For example: A factual claim supported by the first source [1]."
                         "If two sources support the same claim, cite them as [1][2], not [1, 2]. "
                         "Do not invent or renumber source references. "
 
@@ -66,4 +72,12 @@ def generate_answer(question, chunks):
     )
 
     response.raise_for_status()
-    return response.json()["choices"][0]["message"]["content"]
+    result = response.json()
+
+    logger.info(
+        "LLM response received: requested_model=%s, actual_model=%s",
+        model,
+        result.get("model", "unknown")
+    )
+
+    return result["choices"][0]["message"]["content"]
