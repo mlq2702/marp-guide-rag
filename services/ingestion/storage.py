@@ -1,4 +1,3 @@
-
 import sqlite3
 from pathlib import Path
 import hashlib
@@ -31,6 +30,8 @@ def init_db():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     with sqlite3.connect(DB_PATH) as connection:
+        connection.execute("BEGIN IMMEDIATE")
+
         connection.execute("""
             CREATE TABLE IF NOT EXISTS documents (
                 document_id TEXT PRIMARY KEY,
@@ -42,50 +43,60 @@ def init_db():
             )
         """)
 
-        # stores the events before they get sent
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS outbox_events (
-                event_id TEXT PRIMARY KEY,
-                document_id TEXT NOT NULL,
-                event_type TEXT NOT NULL,
-                payload TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'pending',
-                created_at TEXT NOT NULL,
-                published_at TEXT,
-                FOREIGN KEY (document_id)
-                    REFERENCES documents(document_id)
-            )
-        """)
+        # move old events to the documents table
+        migrate_outbox(connection)
 
 
-def save_document(title, url):
-    init_db()
+def migrate_outbox(connection):
+    columns = connection.execute(
+        "PRAGMA table_info(documents)"
+    ).fetchall()
 
-    normalized_url = normalize_url(url)
-    document_id = make_document_id(normalized_url)
-    now = datetime.now(timezone.utc).isoformat()
+    column_names = [column[1] for column in columns]
 
-    with sqlite3.connect(DB_PATH) as connection:
-        connection.execute(
+    if "discovery_event" in column_names:
+        return
+
+    connection.execute(
+        "ALTER TABLE documents ADD COLUMN discovery_event TEXT"
+    )
+
+    connection.execute(
+        "ALTER TABLE documents ADD COLUMN event_published INTEGER DEFAULT 0"
+    )
+
+    old_table = connection.execute(
+        """
+        SELECT name FROM sqlite_master
+        WHERE type = 'table' AND name = 'outbox_events'
+        """
+    ).fetchone()
+
+    if old_table is None:
+        return
+
+    events = connection.execute(
+        """
+        SELECT document_id, payload, status
+        FROM outbox_events
+        WHERE event_type = 'DocumentDiscovered'
+        """
+    ).fetchall()
+
+    # move existing events to the documents table
+    for document_id, payload, status in events:
+        cursor = connection.execute(
             """
-            INSERT INTO documents (
-                document_id, title, url, status,
-                first_seen_at, last_seen_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?)
-            ON CONFLICT(document_id) DO UPDATE SET
-                title = excluded.title,
-                last_seen_at = excluded.last_seen_at
+            UPDATE documents
+            SET discovery_event = ?, event_published = ?
+            WHERE document_id = ?
+            AND discovery_event IS NULL
             """,
-            (
-                document_id,
-                title,
-                normalized_url,
-                "discovered",
-                now,
-                now
-            )
+            (payload, int(status == "published"), document_id)
         )
+
+        if cursor.rowcount != 1:
+            raise RuntimeError("Could not migrate document event")
 
 
 def list_documents():
@@ -101,170 +112,86 @@ def list_documents():
         return [dict(row) for row in rows]
 
 
-def save_document_with_event(title, url):
-    from publisher import build_document_discovered_event
+def save_discovered_document(title, url):
     import json
+    from publisher import build_document_discovered_event
 
     init_db()
 
-    normalized_url = normalize_url(url)
-    document_id = make_document_id(normalized_url)
+    url = normalize_url(url)
+    document_id = make_document_id(url)
     now = datetime.now(timezone.utc).isoformat()
 
-    # make an event for the pdf
-    event = build_document_discovered_event(
-        document_id, title, normalized_url
-    )
-
     with sqlite3.connect(DB_PATH) as connection:
-        # save both together
         connection.execute("BEGIN IMMEDIATE")
 
-        # see if this pdf is already saved
         existing = connection.execute(
-            "SELECT document_id FROM documents WHERE document_id = ?",
+            """
+            SELECT discovery_event FROM documents
+            WHERE document_id = ?
+            """,
             (document_id,)
         ).fetchone()
 
-        if existing:
-            # already there, just update the details
-            connection.execute(
-                """
-                UPDATE documents
-                SET title = ?, last_seen_at = ?
-                WHERE document_id = ?
-                """,
-                (title, now, document_id)
+        # keep the existing event if there is one
+        if existing and existing[0]:
+            event = existing[0]
+        else:
+            event = json.dumps(
+                build_document_discovered_event(
+                    document_id, title, url
+                )
             )
 
-            return {
-                "document_id": document_id,
-                "is_new": False
-            }
-
-        # add the new document
+        # save the pdf and its event together
         connection.execute(
             """
-            INSERT INTO documents
-            (document_id, title, url, status, first_seen_at, last_seen_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (document_id, title, normalized_url, "discovered", now, now)
-        )
-
-        # event goes into the outbox for now
-        connection.execute(
-            """
-            INSERT INTO outbox_events
-            (event_id, document_id, event_type, payload, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO documents (
+                document_id, title, url, status,
+                first_seen_at, last_seen_at,
+                discovery_event, event_published
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+            ON CONFLICT(document_id) DO UPDATE SET
+                title = excluded.title,
+                last_seen_at = excluded.last_seen_at,
+                discovery_event = excluded.discovery_event
             """,
             (
-                event["eventId"],
-                document_id,
-                "DocumentDiscovered",
-                json.dumps(event),
-                "pending",
-                now
+                document_id, title, url, "discovered",
+                now, now, event
             )
         )
 
-    return {
-        "document_id": document_id,
-        "is_new": True
-    }
+    return {"document_id": document_id, "is_new": existing is None}
 
 
-def get_pending_events():
+def get_unpublished_events():
+    import json
+
     init_db()
 
     with sqlite3.connect(DB_PATH) as connection:
-        connection.row_factory = sqlite3.Row
-
-        # get events that still need sending
         rows = connection.execute(
             """
-            SELECT event_id, document_id, event_type, payload
-            FROM outbox_events
-            WHERE status = 'pending'
-            ORDER BY created_at, event_id
+            SELECT discovery_event FROM documents
+            WHERE event_published = 0
+            AND discovery_event IS NOT NULL
             """
         ).fetchall()
 
-        return [dict(row) for row in rows]
+        return [json.loads(row[0]) for row in rows]
 
 
-def mark_event_published(event_id):
+def mark_document_published(document_id):
     init_db()
 
-    now = datetime.now(timezone.utc).isoformat()
-
     with sqlite3.connect(DB_PATH) as connection:
-        # rabbitmq accepted it, update the status
-        cursor = connection.execute(
+        connection.execute(
             """
-            UPDATE outbox_events
-            SET status = 'published',
-                published_at = ?
-            WHERE event_id = ?
-              AND status = 'pending'
+            UPDATE documents
+            SET event_published = 1
+            WHERE document_id = ?
             """,
-            (now, event_id)
+            (document_id,)
         )
-
-        return cursor.rowcount == 1
-
-
-def prepare_existing_document_events():
-    import json
-    from urllib.parse import urlparse
-    from publisher import build_document_discovered_event
-
-    init_db()
-    created = 0
-
-    with sqlite3.connect(DB_PATH) as connection:
-        connection.execute("BEGIN IMMEDIATE")
-
-        # find the old documents that dont have events
-        documents = connection.execute("""
-            SELECT d.document_id, d.title, d.url
-            FROM documents d
-            WHERE NOT EXISTS (
-                SELECT 1
-                FROM outbox_events e
-                WHERE e.document_id = d.document_id
-                  AND e.event_type = 'DocumentDiscovered'
-            )
-        """).fetchall()
-
-        for document_id, title, url in documents:
-            hostname = (urlparse(url).hostname or "").lower()
-
-            # only use lancaster links
-            if hostname not in ("lancaster.ac.uk", "www.lancaster.ac.uk"):
-                continue
-
-            # create the missing event
-            event = build_document_discovered_event(
-                document_id, title, url
-            )
-
-            now = datetime.now(timezone.utc).isoformat()
-
-            # keep it pending until we send it
-            connection.execute("""
-                INSERT INTO outbox_events
-                (event_id, document_id, event_type, payload, status, created_at)
-                VALUES (?, ?, ?, ?, 'pending', ?)
-            """, (
-                event["eventId"],
-                document_id,
-                "DocumentDiscovered",
-                json.dumps(event),
-                now
-            ))
-
-            created += 1
-
-    return created

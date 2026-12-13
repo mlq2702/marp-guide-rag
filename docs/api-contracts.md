@@ -210,3 +210,12 @@ Limitations:
   but does not verify OpenRouter availability.
 - Indexing does not continuously verify dependency connectivity.
 - Readiness does not guarantee end-to-end RAG correctness.
+
+## EXTRACTION SERVICE HEALTH ENDPOINT
+
+GET /health
+Purpose: Check whether the Extraction service is running.
+
+Request: No body.
+
+Response: 200 OK
