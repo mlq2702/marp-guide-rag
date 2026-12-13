@@ -80,5 +80,3 @@ def publish_event(event):
 
     finally:
         connection.close()
-
-    return event
