@@ -9,7 +9,9 @@
             "name": "marp_app",
             "password_hash": "ND5lSz6/rXogs0TAGZXMGvorquQtPmR1YpPaa23fBDvM48xy",
             "hashing_algorithm": "rabbit_password_hashing_sha256",
-            "tags": ["administrator"]
+            "tags": [
+                "administrator"
+            ]
         }
     ],
     "permissions": [
@@ -32,7 +34,7 @@
             "arguments": {}
         }
     ],
-    "queues":[
+    "queues": [
         {
             "name": "extraction.documents",
             "vhost": "/",
@@ -53,12 +55,19 @@
             "durable": true,
             "auto_delete": false,
             "arguments": {}
+        },
+        {
+            "name": "ingestion.discovery",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {}
         }
     ],
     "bindings": [
         {
             "source": "marp.events",
-            "vhost":"/",
+            "vhost": "/",
             "destination": "extraction.documents",
             "destination_type": "queue",
             "routing_key": "document.discovered",
@@ -78,6 +87,14 @@
             "destination": "indexing.completed",
             "destination_type": "queue",
             "routing_key": "chunks.indexed",
+            "arguments": {}
+        },
+        {
+            "source": "marp.events",
+            "vhost": "/",
+            "destination": "ingestion.discovery",
+            "destination_type": "queue",
+            "routing_key": "discovery.requested",
             "arguments": {}
         }
     ]
