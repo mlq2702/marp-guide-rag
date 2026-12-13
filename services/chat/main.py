@@ -60,7 +60,7 @@ class ChatRequest(BaseModel):
 def chat(request: ChatRequest):
     try:
         #request relevant document chunks from Retrieval
-        chunks = retrieve_chunks(request.message)
+        chunks = retrieve_chunks(request.message, top_k=10)
         logger.info("Retrieved %d chunks", len(chunks))
 
         if not chunks:
