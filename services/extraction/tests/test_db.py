@@ -48,3 +48,13 @@ def test_get_version_pages_matches_api_contract():
 def test_get_version_pages_unknown_returns_none():
     # asking for something that doesn't exist returns None (the API will turn this into a 404)
     assert get_version_pages(make_conn(), "nope", "nope") is None
+
+def test_empty_pages_can_be_saved(monkeypatch):
+    conn = make_conn()
+
+    save_version(conn, "doc1", "hashA", "Title", "url", [])
+
+    result = get_version_pages(conn, "doc1", "hashA")
+
+    assert result is not None
+    assert result["pages"] == []
