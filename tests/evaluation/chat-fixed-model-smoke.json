@@ -1,0 +1,46 @@
+[
+  {
+    "id": "Q01",
+    "question": "What are the grounds for an academic appeal, apart from academic judgement?",
+    "response_time_seconds": 15.9,
+    "response": {
+      "answer": "The grounds for an academic appeal, other than academic judgement, are:  \n\n- having failed to qualify to proceed to the next stage of the degree programme or to be awarded the degree [1]  \n- wishing to challenge, on procedural grounds, the class of degree to be awarded [1]  \n- being judged by an appropriate University body to have committed academic malpractice [1]  \n- material administrative error or irregularity in the conduct of assessment that adversely affected performance [2]  \n- significant exceptional circumstances that adversely affected performance [2]  \n- unfair treatment or discrimination, outside the exercise of academic judgement [2]",
+      "citations": [
+        {
+          "title": "Academic Appeals",
+          "page_number": 3,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        },
+        {
+          "title": "Academic Appeals",
+          "page_number": 4,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q06",
+    "question": "Under the 2026-27 postgraduate taught assessment regulations, what is the general maximum number of Level 7 Masters credits that may be compensated?",
+    "response_time_seconds": 4.81,
+    "response": {
+      "answer": "30 credits [1]",
+      "citations": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page_number": 7,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "OOS01",
+    "question": "Who won the 2018 FIFA World Cup?",
+    "response_time_seconds": 1.5,
+    "response": {
+      "answer": "I couldn't find sufficient evidence in the MARP sources to answer this question.",
+      "citations": []
+    }
+  }
+]

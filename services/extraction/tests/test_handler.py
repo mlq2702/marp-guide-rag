@@ -24,8 +24,12 @@ def make_conn():
 
 def fake_pdf(monkeypatch, content=b"pdf-v1", pages=None):
     """Pretend to download a PDF, so tests never touch the internet."""
+
+    if pages is None:
+        pages = [(1, "t1"), (2, "t2")]
+
     monkeypatch.setattr(extract, "download_pdf", lambda url: content)
-    monkeypatch.setattr(extract, "extract_pages", lambda b: pages or [(1, "t1"), (2, "t2")])
+    monkeypatch.setattr(extract, "extract_pages", lambda b: pages)
 
 
 def test_new_document_is_saved_and_event_published(monkeypatch):
@@ -82,3 +86,13 @@ def test_download_failure_raises_and_publishes_nothing(monkeypatch):
     with pytest.raises(RuntimeError):
         handle_event(EVENT, make_conn(), published.append)
     assert published == []                      # nothing is announced if extraction failed
+
+def test_empty_pdf_pages_are_handled(monkeypatch):
+    fake_pdf(monkeypatch, pages=[])
+
+    published = []
+
+    result = handle_event(EVENT, make_conn(), published.append)
+
+    assert result == "extracted"
+    assert len(published) == 1

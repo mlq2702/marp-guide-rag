@@ -11,12 +11,16 @@ from datetime import datetime, timezone     # to record when a version was extra
 import config                               # our settings file (DB_PATH comes from there)
 
 def get_conn(path=None):
-    #Open (or create) the database file and return a connection to it
-    path = path or config.DB_PATH  # use the given path, otherwise the default one
-    folder = os.path.dirname(path)          
-    if folder:                          
-        os.makedirs(folder, exist_ok=True)  # create the folder -- no error if it exists
-    return sqlite3.connect(path)            # opens the file, or creates it on first use
+    path = path or config.DB_PATH
+    folder = os.path.dirname(path)
+
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA foreign_keys = ON")
+
+    return conn
 
 def init_db(conn):
     conn.executescript("""

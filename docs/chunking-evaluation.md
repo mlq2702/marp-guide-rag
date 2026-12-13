@@ -150,6 +150,8 @@ The hybrid retrieval experiment can be executed using `scripts/evaluate_retrieva
 
 The isolated Qdrant instance defined in `docker-compose.test.yml` must be running on port 16333.
 
+A summary of the measured results is available in [Hybrid Retrieval Results](../tests/evaluation/hybrid-retrieval-summary.json).
+
 ### Related implementation commits
 
 - `9605bdb` – Hybrid Search integration and Qdrant integration testing.
@@ -157,3 +159,33 @@ The isolated Qdrant instance defined in `docker-compose.test.yml` must be runnin
 - `4f37f12` – IPv4 loopback correction for integration testing.
 - `8f6570b` – Sentence-aware chunking and versioned collection.
 - `bb19cd4` – Document reindexing script.
+
+## Retrieval Context Size
+
+Following the previous experiments, we investigated whether
+increasing the number of retrieved chunks could improve the
+availability of relevant evidence for answer generation.
+
+Using the existing Hybrid Search implementation and the
+marp_chunks_v2 collection, we evaluated four different
+retrieval limits without modifying the indexed documents.
+
+| Retrieval limit | Answerable questions | Evaluation subset |
+|---|---:|---:|
+| Top 5 | 11/13 | 8/10 |
+| Top 10 | 13/13 | 10/10 |
+| Top 15 | 13/13 | 10/10 |
+| Top 20 | 13/13 | 10/10 |
+
+Increasing the retrieval limit to ten allowed us to recover
+the missing evidence for Q05 and Q06. Further increases
+provided no additional improvement on this catalogue.
+
+Therefore, we selected Top 10 for the Chat service to
+increase evidence availability while limiting unnecessary
+context.
+
+The default Retrieval API parameters remain unchanged.
+
+Experimental results:
+[Top K Evaluation](../tests/evaluation/top-k-evaluation.json).
