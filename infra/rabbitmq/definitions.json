@@ -62,6 +62,13 @@
             "durable": true,
             "auto_delete": false,
             "arguments": {}
+        },
+        {
+            "name": "ingestion.extraction.failed",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {}
         }
     ],
     "bindings": [
@@ -95,6 +102,15 @@
             "destination": "ingestion.discovery",
             "destination_type": "queue",
             "routing_key": "discovery.requested",
+            "arguments": {}
+        },
+
+        {
+            "source": "marp.events",
+            "vhost": "/",
+            "destination": "ingestion.extraction.failed",
+            "destination_type": "queue",
+            "routing_key": "document.extraction.failed",
             "arguments": {}
         }
     ]

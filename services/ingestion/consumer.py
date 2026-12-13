@@ -5,6 +5,7 @@ import time
 import pika
 
 from main import process_discovery
+from storage import mark_extraction_failed
 from publisher import (
     RABBITMQ_HOST,
     RABBITMQ_PORT,
@@ -16,9 +17,32 @@ from publisher import (
 logger = logging.getLogger(__name__)
 
 QUEUE = "ingestion.discovery"
+EXTRACTION_FAILED_QUEUE = "ingestion.extraction.failed"
+
+def handle_extraction_failed(event):
+    payload = event.get("payload")
+
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid extraction failure payload")
+
+    document_id = payload.get("document_id")
+
+    if not isinstance(document_id, str) or not document_id.strip():
+        raise ValueError("Missing document ID")
+
+    updated = mark_extraction_failed(document_id)
+
+    if not updated:
+        raise ValueError(f"Document not found: {document_id}")
+
+    logger.info(
+        "Marked document as extraction_failed: %s",
+        document_id
+    )
 
 
 # receive and process a discovery request
+
 def handle_discovery_request(channel, method, properties, body):
     try:
         event = json.loads(body)
@@ -26,7 +50,19 @@ def handle_discovery_request(channel, method, properties, body):
         if not isinstance(event, dict):
             raise ValueError("Invalid event")
 
-        if event.get("eventType") != "DocumentDiscoveryRequested":
+        event_type = event.get("eventType")
+
+        if event_type == "DocumentExtractionFailed":
+            handle_extraction_failed(event)
+
+            channel.basic_ack(
+                delivery_tag=method.delivery_tag
+            )
+
+            logger.info("Extraction failure event processed")
+            return
+
+        if event_type != "DocumentDiscoveryRequested":
             raise ValueError("Unexpected event type")
 
         payload = event.get("payload")
@@ -65,14 +101,47 @@ def handle_discovery_request(channel, method, properties, body):
         )
         raise
 
-    # confirm that the job finished successfully
     channel.basic_ack(
         delivery_tag=method.delivery_tag
     )
 
     logger.info("Discovery job completed: %s", job_id)
 
+def handle_extraction_failed_request(channel, method, properties, body):
+    try:
+        event = json.loads(body)
 
+        if not isinstance(event, dict):
+            raise ValueError("Invalid event")
+
+        if event.get("eventType") != "DocumentExtractionFailed":
+            raise ValueError("Unexpected event type")
+
+        handle_extraction_failed(event)
+
+    except (ValueError, UnicodeError) as error:
+        logger.error("Invalid extraction failure event: %s", error)
+
+        channel.basic_reject(
+            delivery_tag=method.delivery_tag,
+            requeue=False
+        )
+        return
+
+    except Exception:
+        logger.exception("Failed to process extraction failure event")
+
+        channel.basic_nack(
+            delivery_tag=method.delivery_tag,
+            requeue=True
+        )
+        return
+
+    channel.basic_ack(
+        delivery_tag=method.delivery_tag
+    )
+
+    logger.info("Extraction failure event processed successfully")
 # connect to RabbitMQ and listen for discovery requests
 def run_consumer():
     if not RABBITMQ_PASSWORD:
@@ -110,6 +179,12 @@ def run_consumer():
         channel.basic_consume(
             queue=QUEUE,
             on_message_callback=handle_discovery_request,
+            auto_ack=False
+        )
+
+        channel.basic_consume(
+            queue=EXTRACTION_FAILED_QUEUE,
+            on_message_callback=handle_extraction_failed_request,
             auto_ack=False
         )
 
