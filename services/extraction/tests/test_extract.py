@@ -11,3 +11,29 @@ def test_extract_pages_reads_real_pdf_with_page_numbers():
 def test_compute_hash_is_stable_and_detects_changes():
     assert extract.compute_hash(b"abc") == extract.compute_hash(b"abc")  #same in same out
     assert extract.compute_hash(b"abc") != extract.compute_hash(b"abd")  
+
+def test_extract_pages_rejects_empty_pdf():
+    import pytest
+
+    with pytest.raises(Exception):
+        extract.extract_pages(b"")
+
+def test_extract_pages_rejects_invalid_pdf():
+    import pytest
+
+    with pytest.raises(Exception):
+        extract.extract_pages(b"this is not a PDF")
+
+def test_download_pdf_raises_on_http_error(monkeypatch):
+    import httpx
+    import pytest
+
+    def fake_get(*args, **kwargs):
+        request = httpx.Request("GET", "https://example.com/file.pdf")
+        response = httpx.Response(404, request=request)
+        return response
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        extract.download_pdf("https://example.com/file.pdf")
