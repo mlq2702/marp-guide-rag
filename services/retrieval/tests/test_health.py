@@ -41,7 +41,7 @@ def test_health_when_ready(client, resources):
     }
 
     qdrant.collection_exists.assert_called_once_with(
-        "marp_chunks"
+        "marp_chunks_v2"
     )
 
 
