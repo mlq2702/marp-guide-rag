@@ -76,7 +76,7 @@ Errors:
 
 POST /search
 
-Purpose: Allow Chat to retrieve the most relevant document chunks for a user query.
+Purpose: Allow Chat to retrieve the most relevant document chunks for a user query using Hybrid Search.
 
 Body:
 
@@ -87,6 +87,11 @@ Body:
 }
 ```
 Response: 200 OK
+
+Request parameters:
+
+- `query`: Non-empty natural language query.
+- `top_k`: Maximum number of chunks to return, between 1 and 20. Defaults to 5.
 
 ```json
 {
@@ -106,6 +111,16 @@ Response: 200 OK
   ]
 }
 ```
+Response behaviour:
+
+- Results are ranked in descending order of combined relevance.
+- The score represents a normalised weighted combination of dense and BM25 scores, ranging from 0 to 1.
+- Duplicate chunks are removed using their chunk identifiers.
+- Fewer than `top_k` results may be returned when there are insufficient positively scored candidates.
+- Document and page metadata are preserved for citation generation.
+
+The combined score represents relative relevance within the retrieved candidate sets. It should not be interpreted as a confidence score or as a guarantee that a chunk contains the answer.
+
 Errors:
 
 422 Unprocessable Content: Invalid query or parameters.
@@ -140,6 +155,10 @@ Response: 200 OK
 }
 ```
 
+Errors:
+
+422 Unprocessable Content: Invalid or empty message.
+
 ## SERVICE HEALTH ENDPOINTS
 
 Chat, Retrieval and Indexing expose a readiness endpoint:
@@ -166,7 +185,7 @@ Readiness conditions:
 
 - Chat: LLM configuration is present and Retrieval is healthy.
 - Retrieval: Embedding model and Qdrant client are
-  initialized, and the vector collection exists.
+  initialized, and the  `marp_chunks_v2` collection exists.
 - Indexing: Resources are initialized and the RabbitMQ
   consumer is registered and ready.
 
@@ -181,10 +200,3 @@ Limitations:
   but does not verify OpenRouter availability.
 - Indexing does not continuously verify dependency connectivity.
 - Readiness does not guarantee end-to-end RAG correctness.
-
-Errors:
-
-422 Unprocessable Content: Invalid or empty message.
-
-
-
