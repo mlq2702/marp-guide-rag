@@ -3,3 +3,16 @@ services:
     image: qdrant/qdrant:v1.20.0
     ports:
       - "127.0.0.1:16333:6333"
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "127.0.0.1:15673:5672"
+    environment:
+      RABBITMQ_DEFAULT_USER: integration_test
+      RABBITMQ_DEFAULT_PASS: integration_test
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

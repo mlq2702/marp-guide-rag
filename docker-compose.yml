@@ -106,6 +106,28 @@ services:
       - rabbitmq
     restart: unless-stopped #restarts the service if it's stopped
 
+  # Ingestion discovery worker
+  ingestion-worker:
+    build:
+      context: ./services/ingestion
+    command: ["python", "-u", "consumer.py"]
+
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: marp_app
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?RabbitMQ password is required}
+      RABBITMQ_VHOST: /
+
+    volumes:
+      - ingestion_data:/app/data
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+    restart: unless-stopped
+
   indexing:
     build: ./services/indexing
     depends_on:
