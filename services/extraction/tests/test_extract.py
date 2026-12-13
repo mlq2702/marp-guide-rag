@@ -1,5 +1,7 @@
 from pathlib import Path
 import extract
+import io
+import pdfplumber
 SAMPLE = Path(__file__).parent / "fixtures" / "sample.pdf"
 
 def test_extract_pages_reads_real_pdf_with_page_numbers():
@@ -37,3 +39,24 @@ def test_download_pdf_raises_on_http_error(monkeypatch):
 
     with pytest.raises(httpx.HTTPStatusError):
         extract.download_pdf("https://example.com/file.pdf")
+
+def test_blank_page_returns_empty_text(monkeypatch):
+
+    class BlankPage:
+        def extract_text(self):
+            return None
+
+    class FakePDF:
+        pages = [BlankPage()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setattr(extract.pdfplumber, "open", lambda _: FakePDF())
+
+    result = extract.extract_pages(b"fake pdf")
+
+    assert result == [(1, "")]
