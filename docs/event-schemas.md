@@ -3,9 +3,37 @@ All events are published through the RabbitMQ topic exchange `marp.events`.
 
 | Event | Routing Key | Queue |
 |---|---|---|
+| DocumentDiscoveryRequested | `discovery.requested` | `ingestion.discovery` |
 | DocumentDiscovered | `document.discovered` | `extraction.documents` |
 | DocumentExtracted | `document.extracted` | `indexing.documents` |
 | ChunksIndexed | `chunks.indexed` | `indexing.completed` |
+
+## DocumentDiscoveryRequested
+
+Publisher: Ingestion API
+
+Consumer: Ingestion worker
+
+Purpose: Queue document discovery requests so they can be processed when the Ingestion worker is available.
+
+Example event:
+
+```json
+{
+  "eventType": "DocumentDiscoveryRequested",
+  "eventId": "evt-004",
+  "timestamp": "...",
+  "source": "ingestion",
+  "version": 1,
+  "payload": {
+    "job_id": "..."
+  }
+}
+```
+
+Notes:
+This event replaces the previous FastAPI background task. Successful jobs are acknowledged, failed jobs are requeued for retry and invalid messages are rejected.
+
 
 ## DocumentDiscovered
 
@@ -86,4 +114,3 @@ Example event:
 
 Notes:
 The event is published after successful indexing and routed to the indexing.completed queue. No service currently consumes this event; it is available for future integration.
-

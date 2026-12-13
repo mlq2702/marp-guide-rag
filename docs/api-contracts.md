@@ -4,7 +4,7 @@
 
 POST /documents/discover
 
-Purpose: Manually trigger the discovery of MARP PDF sources.
+Purpose: Queue the discovery of MARP PDF sources through RabbitMQ using the DocumentDiscoveryRequested event.
 
 Request: No body.
 
@@ -16,6 +16,13 @@ Response: 202 Accepted
   "status": "accepted"
 }
 ```
+
+The request is processed asynchronously by the Ingestion worker.
+
+Errors:
+
+503 Service Unavailable: The discovery request could not be published to RabbitMQ.
+
 
 GET /documents
 

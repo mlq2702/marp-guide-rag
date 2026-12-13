@@ -6,18 +6,26 @@ MARP-Guide uses five Python microservices, RabbitMQ for event-driven communicati
 
 ```mermaid
 flowchart LR
-    ING["Ingestion"]
+    ING["Ingestion API"]
+    WORKER["Ingestion Worker"]
     EXT["Extraction"]
     IDX["Indexing"]
     RET["Retrieval"]
     CHAT["Chat"]
 
     MQ["RabbitMQ"]
+    ING_DB[("Ingestion SQLite")]
     SQLITE[("SQLite")]
     QDRANT[("Qdrant")]
     LLM["OpenRouter LLM"]
 
-    ING -->|"DocumentDiscovered"| MQ
+    ING -->|"DocumentDiscoveryRequested"| MQ
+    MQ -->|"discovery.requested"| WORKER
+
+    WORKER -->|"DocumentDiscovered"| MQ
+    WORKER --> ING_DB
+    ING --> ING_DB
+
     MQ -->|"document.discovered"| EXT
 
     EXT -->|"DocumentExtracted"| MQ
@@ -36,7 +44,7 @@ flowchart LR
 
 ## Service Responsibilities
 
-- **Ingestion:** Discovers MARP PDF URLs and publishes DocumentDiscovered events.
+- **Ingestion:** Queues discovery requests through RabbitMQ using DocumentDiscoveryRequested. The Ingestion worker discovers MARP PDF URLs, stores them in SQLite and publishes DocumentDiscovered events.
 - **Extraction:** Downloads PDFs, extracts text and metadata, stores the results in SQLite, and publishes DocumentExtracted events.
 - **Indexing:** Retrieves extracted pages through HTTP, removes recurring headers and footers, and splits the text into sentence-aware chunks within the embedding model's token limit. Generates embeddings, stores the chunks and their metadata in Qdrant, and publishes ChunksIndexed after successful indexing.
 - **Retrieval:** Combines dense vector similarity search and BM25 lexical search through score normalisation and weighted fusion. Returns the most relevant chunks alongside their source metadata through POST /search.
@@ -46,10 +54,11 @@ flowchart LR
 
 Services communicate through REST APIs or RabbitMQ events.
 
-RabbitMQ uses the topic exchange `marp.events` with three routing keys:
+RabbitMQ uses the topic exchange `marp.events` with the following routing keys:
 
 | Event | Routing key | Queue |
 |---|---|---|
+| DocumentDiscoveryRequested | discovery.requested | ingestion.discovery |
 | DocumentDiscovered | document.discovered | extraction.documents |
 | DocumentExtracted | document.extracted | indexing.documents |
 | ChunksIndexed | chunks.indexed | indexing.completed |
@@ -60,7 +69,7 @@ The ChunksIndexed event is stored in its queue but has no consumer yet (for Spri
 
 Document Processing:
 
-Document processing happens asynchronously, before users submit questions. Ingestion discovers MARP PDF URLs and publishes DocumentDiscovered events through RabbitMQ.
+Document processing happens asynchronously, before users submit questions. The Ingestion API publishes DocumentDiscoveryRequested to RabbitMQ. The Ingestion worker consumes the request, discovers MARP PDF URLs, stores them in SQLite and publishes DocumentDiscovered events. Failed discovery jobs are requeued for retry.
 
 Extraction downloads the PDFs, extracts text and metadata, stores them in SQLite, and publishes DocumentExtracted. Indexing then retrieves the extracted pages, applies preprocessing and sentence-aware chunking, generates embeddings and stores the results in the `marp_chunks_v2` collection before publishing ChunksIndexed.
 
