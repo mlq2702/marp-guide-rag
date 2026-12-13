@@ -1,11 +1,11 @@
 import os
 import logging
-import re
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, field_validator
 
+from citations import validate_citations, NO_SOURCE_ANSWER
 from retrieval_client import retrieve_chunks, check_retrieval_health
 from llm_client import generate_answer
 
@@ -66,7 +66,7 @@ def chat(request: ChatRequest):
         if not chunks:
             logger.info("No relevant chunks found")
             return {
-                "answer": "I couldn't find relevant information.",
+                "answer": NO_SOURCE_ANSWER,
                 "citations": []
             }
 
@@ -83,21 +83,18 @@ def chat(request: ChatRequest):
             detail="Retrieval or LLM service unavailable"
         ) from error
 
-    #finding references like [1], [2], etc. in the generated answer
-    cited_indices = sorted({
-        int(n) for n in re.findall(r"\[(\d+)\]", answer)
-        if 1 <= int(n) <= len(chunks)
-    })
+    #validate the answer and build citations from retrieved metadata
+    validated = validate_citations(answer, chunks)
 
-    # citations using the original document metadata
-    citations = [
-        {
-            "title": chunks[i - 1]["metadata"]["title"],
-            "page_number": chunks[i - 1]["metadata"]["page_number"],
-            "url": chunks[i - 1]["metadata"]["url"]
+    if validated is None:
+        logger.info("Answer could not be grounded in retrieved sources")
+
+        return {
+            "answer": NO_SOURCE_ANSWER,
+            "citations": []
         }
-        for i in cited_indices
-    ]
+
+    answer, citations = validated
 
     logger.info("Answer generated with %d citations", len(citations))
 
