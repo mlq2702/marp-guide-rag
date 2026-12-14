@@ -6,7 +6,7 @@ When Ingestion finds a document, it sends a `DocumentDiscovered` event to the qu
 - the event doesnt contain the text itself. Indexing fetches it from our REST endpoint, as decided in [ADR-002](decisions/ADR-002-extraction-indexing-communication.md). The code for this is in [`handler.py`](../services/extraction/handler.py),and the duplicate message handling is why we use RabbitMQ ack
 - the field names must match [`event-schemas.md`](event-schemas.md) exactly (for example `document_id` with an underscore), otherwise the other services can't read our events. The RabbitMQ names (exchange `marp.events`, queue `extraction.documents`, routing keys `document.discovered` and `document.extracted`) come from [`infra/rabbitmq/definitions.json`](../infra/rabbitmq/definitions.json).
 
-- `GET /documents/{document_id}/contents/{content_hash}/pages` returns the title, URL and all pages of one version, or a 404 if we don't know it. `GET /health` just answers `ok`, and Docker uses it to check that the service is alive.
+- `GET /documents/{document_id}/contents/{content_hash}/pages` returns the title, URL and all pages of one version, or a 404 if we don't know it. GET /health returns the service status and service name in JSON format: {"status": "ok", "service": "extraction-service"}. Docker uses this endpoint to check whether the service is healthy.
 
 - the request and response shapes are shown in [`api-contracts.md`](api-contracts.md) If we change an endpoint, that file has to change too. The code is in [`main.py`](../services/extraction/main.py)
 

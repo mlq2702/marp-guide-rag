@@ -1,0 +1,297 @@
+{
+  "corpus_sha256": "680147a8c4c5823035f8d7b0aa8c59e7aada97c954b9ad34ba88ee37f3cd79ca",
+  "collection": "marp_chunks_v2",
+  "summary": {
+    "5": {
+      "passed": 11,
+      "evaluation_passed": 8
+    },
+    "10": {
+      "passed": 13,
+      "evaluation_passed": 10
+    },
+    "15": {
+      "passed": 13,
+      "evaluation_passed": 10
+    },
+    "20": {
+      "passed": 13,
+      "evaluation_passed": 10
+    }
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "split": "development",
+      "evidence_expected": 3,
+      "top_5": {
+        "evidence_found": 3,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 3,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 3,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 3,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q02",
+      "split": "development",
+      "evidence_expected": 2,
+      "top_5": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 2,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q03",
+      "split": "development",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q04",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q05",
+      "split": "evaluation",
+      "evidence_expected": 2,
+      "top_5": {
+        "evidence_found": 0,
+        "passed": false
+      },
+      "top_10": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 2,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q06",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 0,
+        "passed": false
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q07",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q08",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q09",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q10",
+      "split": "evaluation",
+      "evidence_expected": 2,
+      "top_5": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 2,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 2,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q11",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q12",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    },
+    {
+      "id": "Q13",
+      "split": "evaluation",
+      "evidence_expected": 1,
+      "top_5": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_10": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_15": {
+        "evidence_found": 1,
+        "passed": true
+      },
+      "top_20": {
+        "evidence_found": 1,
+        "passed": true
+      }
+    }
+  ]
+}

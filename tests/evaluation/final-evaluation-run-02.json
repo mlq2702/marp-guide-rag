@@ -1,0 +1,542 @@
+{
+  "catalogue_sha256": "18c7b4af37dcf6be2bee60c0f1b6afd7613ca97b358a26919af9c791ccd4a451",
+  "corpus_sha256": "680147a8c4c5823035f8d7b0aa8c59e7aada97c954b9ad34ba88ee37f3cd79ca",
+  "git_commit": "be70602f5437457640c7d74eee5deda9801607e2",
+  "chat_url": "http://127.0.0.1:8002/chat",
+  "results": [
+    {
+      "id": "F01",
+      "question": "As a full-time postgraduate research student, how much annual holiday am I allowed and how much teaching work can I normally undertake?",
+      "answerable": true,
+      "expected_answer": "Up to 20 days of holiday per year with written approval. Approved academic-related work must be compatible with academic obligations and must not exceed an average of six hours per week in any one term.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-0a17b68246f7132c",
+          "content_hash": "aab3504111ca6aa82b41866746a8d45a22c35bd9b10a0650531c0fbaa48047e9",
+          "title": "Study Regulations",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Study-Regs.pdf",
+          "page_number": 8,
+          "clause": "SR 3.3.1-3.3.2",
+          "anchors": [
+            "up to 20 days",
+            "average of six hours per week"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "You may take up to 20 days of holiday per year (subject to written approval) [1][1], and you may undertake up to an average of six hours per week of teaching or other academic‑related work in any term [1].",
+      "citations": [
+        {
+          "title": "Study Regulations",
+          "page_number": 8,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Study-Regs.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 5.13
+    },
+    {
+      "id": "F02",
+      "question": "Under the current taught Masters regulations, what is the pass mark, and if I fail a module with 35% but obtain 65% after reassessment, what mark will count? Is reassessment compulsory?",
+      "answerable": true,
+      "expected_answer": "The pass mark is 50%. Reassessment is compulsory because the original mark is below 40%. The improved mark is capped at 50%.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-13385079f775e850",
+          "content_hash": "69c9568bdbf01d4decffd8196b9192a2ec56c5ac98df8b12b825f5ff5a92cf4e",
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
+          "page_number": 4,
+          "clause": "PT 3.1",
+          "anchors": [
+            "The pass mark for taught Masters degrees"
+          ]
+        },
+        {
+          "document_id": "marp-13385079f775e850",
+          "content_hash": "69c9568bdbf01d4decffd8196b9192a2ec56c5ac98df8b12b825f5ff5a92cf4e",
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
+          "page_number": 6,
+          "clause": "PT 6.1 and PT 6.3",
+          "anchors": [
+            "reassessment is compulsory",
+            "cap of 50%"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "The pass mark for taught Masters degrees is 50% [1]. Because the original mark of 35% is below 40%, reassessment is compulsory [2]. The 65% achieved after reassessment is an improvement, so the new mark will count, but it is capped at 50% [2].",
+      "citations": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf"
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 2,
+      "all_expected_citations_found": false,
+      "additional_citations": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf"
+        }
+      ],
+      "response_time_seconds": 7.48
+    },
+    {
+      "id": "F03",
+      "question": "Under the 2025-26 postgraduate taught regulations, can modules worth fewer than 15 credits be combined for condonation, and what restrictions apply?",
+      "answerable": true,
+      "expected_answer": "Yes. They can form an assessment unit of up to 20 credits, agreed and published in advance, not created specifically for condonation.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-2f2dfb8a6fb4dd9a",
+          "content_hash": "f5412db01206c005b8866d571133b2b189c4aa19dfdf93390a8c2c398378bddb",
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
+          "page_number": 7,
+          "clause": "PT 7.2",
+          "anchors": [
+            "a module has a credit value of less than 15",
+            "maximum value of 20 credits",
+            "agreed and published in advance"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "Yes. Modules with a credit value of less than 15 can be combined with other small‑value modules to form an assessment unit of up to 20 credits, which may then be condoned [1]. The combination must be agreed and published in advance and cannot be created solely for the purpose of condonation. In addition, the overall condonation limit for a taught Masters degree is normally 45 credits (it may be reduced to 30 credits if the faculty committee approves) and any individual module may be declared uncondonable with proper approval [1][1].",
+      "citations": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page_number": 7,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 16.97
+    },
+    {
+      "id": "F04",
+      "question": "How does the application process differ between full-time UK undergraduate programmes and part-time undergraduate study?",
+      "answerable": true,
+      "expected_answer": "Full-time applications are made through UCAS. Part-time applications are made directly to the Admissions Office.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-857000123fc61bfe",
+          "content_hash": "d0a2ed0dc2d24b3b633046a156825896b4e6a5516210da7f41745df318998c7f",
+          "title": "Admissions",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Admissions.pdf",
+          "page_number": 4,
+          "clause": "AD 3.1.1",
+          "anchors": [
+            "Universities and Colleges Admissions Service (UCAS)",
+            "Applications for part-time undergraduate study are made direct"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "Full-time UK undergraduate programmes require applicants to submit their applications through the Universities and Colleges Admissions Service (UCAS) and are then handled by the University’s Admissions Office, while part‑time undergraduate study applications are made directly to the Admissions Office, not via UCAS [1].",
+      "citations": [
+        {
+          "title": "Admissions",
+          "page_number": 4,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Admissions.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 6.69
+    },
+    {
+      "id": "F05",
+      "question": "If my PhD status is not confirmed, can I appeal the recommendation, and am I allowed to bring someone to an appeal meeting?",
+      "answerable": true,
+      "expected_answer": "Yes. The confirmation recommendation may be appealed under Academic Appeals procedures. The appellant may be accompanied and supported by one person at any meeting.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-940b64432a5fb895",
+          "content_hash": "ac0e00bfd6c73a95b768a254a7308fff87354cb8740a11d22dc6f7740f572d77",
+          "title": "Postgraduate Research Regulations",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+          "page_number": 10,
+          "clause": "PR 2.5.4",
+          "anchors": [
+            "Students not successful in receiving confirmation of PhD status may appeal"
+          ]
+        },
+        {
+          "document_id": "marp-e76902e8e520b8d6",
+          "content_hash": "760fd53c9f7bee4e229e7bcb33b6241be849f25887f603970685c6292d4c3523",
+          "title": "Academic Appeals",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+          "page_number": 5,
+          "clause": "AA 2.2",
+          "anchors": [
+            "An appellant has the right to be accompanied and supported at any meeting by one person"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "Yes. Students whose PhD registration is not confirmed may appeal the recommendation under the Academic Appeals procedures [1][2], and an appellant has the right to be accompanied by one person at any meeting [2].",
+      "citations": [
+        {
+          "title": "Postgraduate Research Regulations",
+          "page_number": 10,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf"
+        },
+        {
+          "title": "Academic Appeals",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 2,
+      "all_expected_citations_found": false,
+      "additional_citations": [
+        {
+          "title": "Academic Appeals",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        }
+      ],
+      "response_time_seconds": 3.7
+    },
+    {
+      "id": "F06",
+      "question": "Can recognition of prior learning be awarded for half of a module or for the dissertation element of a postgraduate programme?",
+      "answerable": true,
+      "expected_answer": "Credit cannot be awarded for fractions of modules. The minimum is one module. Credit is not normally awarded for the postgraduate project or dissertation element.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-3da122c9188b6176",
+          "content_hash": "e8a2bb22544b207d50f6f8f066f2cb52c7f5538e95515edf0b9a495de15e3dd2",
+          "title": "Recognition of Prior Learning",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf",
+          "page_number": 6,
+          "clause": "PL 2.12",
+          "anchors": [
+            "Credit cannot be awarded against fractions of modules",
+            "Credit may not normally be awarded against the project/dissertation element"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "No. RPL cannot be awarded for half of a module, as the minimum threshold is one whole module, and credit is not normally awarded for the dissertation element of a postgraduate programme. [1]",
+      "citations": [
+        {
+          "title": "Recognition of Prior Learning",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 5.0
+    },
+    {
+      "id": "F07",
+      "question": "If I choose to repeat my first undergraduate year after unsuccessful reassessment, will I retain my previous marks and credits, and will I still be a full-time student?",
+      "answerable": true,
+      "expected_answer": "The student retains full-time status but loses all credits, marks and grades obtained in the original Year 1.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-e892951b64299382",
+          "content_hash": "2a870bb3a356dc7310f7c9afea2c72b5f25a3a9f5f89faedaeed5051d1d9288a",
+          "title": "Undergraduate Assessment Regulations",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+          "page_number": 8,
+          "clause": "UG 4.2.6",
+          "anchors": [
+            "have full-time student status",
+            "lose all credit, marks and grades gained in the original Year 1"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "No – you will not retain the marks or credits you earned in the first year, as repeating the year means you lose all credit, marks and grades obtained in that year, and you will remain a full‑time student. [1][2]",
+      "citations": [
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page_number": 10,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf"
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page_number": 8,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page_number": 10,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf"
+        }
+      ],
+      "response_time_seconds": 7.69
+    },
+    {
+      "id": "F08",
+      "question": "What is the normal deadline for submitting an academic appeal after results are published, how does it differ for MBChB students, and how must a formal appeal be submitted?",
+      "answerable": true,
+      "expected_answer": "Normally 15 calendar days. MBChB students must declare their intention within 10 calendar days. A formal appeal must be submitted in writing using the Academic Appeal form.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-e76902e8e520b8d6",
+          "content_hash": "760fd53c9f7bee4e229e7bcb33b6241be849f25887f603970685c6292d4c3523",
+          "title": "Academic Appeals",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+          "page_number": 3,
+          "clause": "AA 1.3",
+          "anchors": [
+            "15 calendar days",
+            "10 calendar days"
+          ]
+        },
+        {
+          "document_id": "marp-e76902e8e520b8d6",
+          "content_hash": "760fd53c9f7bee4e229e7bcb33b6241be849f25887f603970685c6292d4c3523",
+          "title": "Academic Appeals",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+          "page_number": 5,
+          "clause": "AA 3.1.1",
+          "anchors": [
+            "the appeal in writing using the Academic Appeal form"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "The normal deadline for submitting an academic appeal is 15 calendar days after the formal publication of results [1]; for MBChB students the deadline is shorter – they must declare their intention to appeal within 10 calendar days [1]. A formal appeal must be submitted in writing using the Academic Appeal form, which can be completed either online or in hard copy [2].",
+      "citations": [
+        {
+          "title": "Academic Appeals",
+          "page_number": 3,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        },
+        {
+          "title": "Academic Appeals",
+          "page_number": 5,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        }
+      ],
+      "expected_citations_found": 2,
+      "expected_citations_total": 2,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 7.88
+    },
+    {
+      "id": "F09",
+      "question": "How long is an external examiner for a taught programme normally appointed for, and can the appointment be extended?",
+      "answerable": true,
+      "expected_answer": "Normally four years, with a possible one-year extension in exceptional cases to ensure continuity.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-56976e519d785a10",
+          "content_hash": "a731dc98950adb670f47d376411eb3caeca7d468f7a23e2885e718bc9df56c79",
+          "title": "External Examiner Procedures for Taught Programmes",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Taught-Progs-EE-Procedures.pdf",
+          "page_number": 6,
+          "clause": "EE 2.3.1",
+          "anchors": [
+            "normally be for four years",
+            "extension of one year in exceptional cases"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "An external examiner for a taught programme is normally appointed for four years, and the appointment may be extended by one year in exceptional cases (e.g., programme teach‑out) [1].",
+      "citations": [
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Taught-Progs-EE-Procedures.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 2.9
+    },
+    {
+      "id": "F10",
+      "question": "If my academic misconduct case is being processed through a Summary Hearing, can I request a full hearing instead?",
+      "answerable": true,
+      "expected_answer": "Yes. Students always have the option to request a full Academic Misconduct Panel hearing instead.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-c5d8634af940e54a",
+          "content_hash": "c3d514ce18945b02d35ea66ccc23f63f6f32cd9d7816eb0bf001af9900c91314",
+          "title": "Academic Integrity Regulations",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
+          "page_number": 8,
+          "clause": "AM 3.4.2",
+          "anchors": [
+            "students always have the option to request a full hearing"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "Yes, you can request a full hearing instead of a Summary Hearing; students have the option to request a full hearing in place of the Summary Hearing [1][2].",
+      "citations": [
+        {
+          "title": "Academic Integrity Regulations",
+          "page_number": 8,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf"
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page_number": 18,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [
+        {
+          "title": "Academic Integrity Regulations",
+          "page_number": 18,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf"
+        }
+      ],
+      "response_time_seconds": 3.28
+    },
+    {
+      "id": "F11",
+      "question": "For a combined honours degree titled A with B, what proportion of the programme must the minor subject account for?",
+      "answerable": true,
+      "expected_answer": "At least one quarter of the programme.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-43a8d14161744c97",
+          "content_hash": "633dfea81d532f0b5c9f21a7bab3eb587e474fb86b066c4d8ed149c06c6b36db",
+          "title": "Course Design, Development and Approval",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/CDDA.pdf",
+          "page_number": 5,
+          "clause": "CD 1.3.1(c)",
+          "anchors": [
+            "where the minor component accounts for at least a quarter of the programme"
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "At least a quarter of the programme must be accounted for by the minor subject. [1]",
+      "citations": [
+        {
+          "title": "Course Design, Development and Approval",
+          "page_number": 5,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/CDDA.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 1.73
+    },
+    {
+      "id": "F12",
+      "question": "What academic scores are required to progress from the Medicine Gateway Year to Year 1 of MBChB, and can failed modules be compensated?",
+      "answerable": true,
+      "expected_answer": "At least 15.0 in all three units and at least 12.0 in three of the four end-of-year examinations. All modules are non-compensable.",
+      "expected_evidence": [
+        {
+          "document_id": "marp-209c79184e103cd7",
+          "content_hash": "ef8449e8fad140aeb5091beb19df824a60e125d832a9a82fa39b3140c267f589",
+          "title": "Medical Degree Assessment Regulations",
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+          "page_number": 6,
+          "clause": "MD 4.1",
+          "anchors": [
+            "an aggregation score of at least 15.0 in all three units",
+            "an aggregation score of at least 12.0 in three out of four end-of-year examinations",
+            "All modules are non-compensable."
+          ]
+        }
+      ],
+      "status_code": 200,
+      "answer": "An aggregation score of at least 15.0 in all three units and an aggregation score of at least 12.0 in three out of four end‑of‑year examinations is required for progression from the Gateway Year to Year 1 of the MBChB, and all modules are non‑compensable. [1]",
+      "citations": [
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page_number": 6,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf"
+        }
+      ],
+      "expected_citations_found": 1,
+      "expected_citations_total": 1,
+      "all_expected_citations_found": true,
+      "additional_citations": [],
+      "response_time_seconds": 4.32
+    },
+    {
+      "id": "F13",
+      "question": "What is the exact date and time of my individual academic appeal hearing?",
+      "answerable": false,
+      "expected_answer": "I couldn't find sufficient evidence in the MARP sources to answer this question.",
+      "expected_evidence": [],
+      "status_code": 200,
+      "answer": "I couldn't find sufficient evidence in the MARP sources to answer this question.",
+      "citations": [],
+      "fallback_passed": true,
+      "response_time_seconds": 2.44
+    },
+    {
+      "id": "F14",
+      "question": "What is the exact annual tuition fee in pounds for a home student taking the taught MSc Computer Science in 2026-27?",
+      "answerable": false,
+      "expected_answer": "I couldn't find sufficient evidence in the MARP sources to answer this question.",
+      "expected_evidence": [],
+      "status_code": 200,
+      "answer": "I couldn't find sufficient evidence in the MARP sources to answer this question.",
+      "citations": [],
+      "fallback_passed": true,
+      "response_time_seconds": 3.9
+    },
+    {
+      "id": "F15",
+      "question": "What time does Lancaster University's campus library open on Sundays?",
+      "answerable": false,
+      "expected_answer": "I couldn't find sufficient evidence in the MARP sources to answer this question.",
+      "expected_evidence": [],
+      "status_code": 200,
+      "answer": "I couldn't find sufficient evidence in the MARP sources to answer this question.",
+      "citations": [],
+      "fallback_passed": true,
+      "response_time_seconds": 1.62
+    }
+  ],
+  "summary": {
+    "questions_processed": 15,
+    "successful_requests": 15,
+    "failed_requests": 0,
+    "exact_citation_matches": 10,
+    "answerable_questions_processed": 12,
+    "fallback_passed": 3,
+    "unanswerable_questions_processed": 3
+  }
+}

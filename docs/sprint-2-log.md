@@ -177,3 +177,92 @@ Related issues:
 - #25 - BM25 Search
 - #26 - Weighted Fusion
 - #42 - Improve Chunking Strategy and Validate Embedding Token Limits
+
+## 13 December 2026
+
+### Marco
+
+#### Work completed
+
+Initially, I worked on investigating whether increasing the
+number of retrieved chunks could improve the retrieval
+results obtained yesterday. For this, I compared four different
+retrieval limits (5, 10, 15 and 20) and found that increasing
+the limit to 10 recovered the missing evidence for both
+questions that had previously failed.
+
+Following that, the Chat service was changed to request ten
+chunks and improved the answer generation prompt, particularly
+regarding academic year selection and the use of citations.
+
+Then, I implemented a separate module for validating source
+references, removing duplicate citations and maintaining
+the correspondence between inline references and the returned
+citation list. Moreover, I improved the fallback behaviour and
+added tests alongside these implementations.
+
+Finally, several test were conducted using the actual Chat,
+Retrieval, Qdrant and OpenRouter services, documented the
+answer generation strategy and updated the API contracts.
+
+Later in the day, I prepared a separate evaluation catalogue
+of 15 questions and implemented a script to evaluate the
+actual question-answering pipeline. I compared retrieval
+limits of 10 and 20 and investigated query decomposition
+as a potential alternative.
+
+#### Issues encountered
+
+While conducting the initial tests, I noticed that although
+the citations were being constructed from the correct source
+metadata, the LLM did not necessarily associate every
+statement with its corresponding source page.
+
+Another issue came about when checking the OpenRouter
+activity and some feedback. I realised that our existing model configuration
+(openrouter/free) had resulted in four different models
+being used across six requests. So, to improve reproducibility,
+I decided to configure a specific model and add logging
+to identify both the requested and actual model used.
+
+During the fixed-model tests, one request also failed due
+to an SSL error. The Chat service returned HTTP 503 as
+expected, and the subsequent three requests were successful.
+
+Although both configurations (k=10 and k=20) achieved 10/12 expected
+citation matches, increasing the retrieval limit improved
+some responses while introducing new citation errors.
+Therefore, I decided to retain the original limit of ten
+chunks.
+
+#### Current progress
+
+Hybrid Search has been integrated into the develop branch.
+
+Increasing the retrieval limit to ten improved evidence
+retrieval success from 11/13 to 13/13 on the existing
+question catalogue without modifying the indexing pipeline.
+
+All 17 Chat automated tests have passed locally, and the
+CI executions for the initial Chat implementation commits
+have also passed.
+
+The fallback behaviour has been verified using an
+out-of-scope question for which Retrieval still returned
+ten chunks.
+
+The implementation and preliminary evaluation results
+have been documented in [Answer Generation](answer-generation.md).
+
+Further testing is still needed to evaluate semantic
+citation accuracy against an independent question catalogue.
+
+The question-answering evaluation has been completed and
+documented in [Final Evaluation](final-evaluation.md).
+All 15 HTTP requests succeeded in both configurations,
+and all three insufficient-evidence questions were
+handled correctly.
+
+Related issues:
+
+- #27 - Answer Generation and Citations

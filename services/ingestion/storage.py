@@ -195,3 +195,18 @@ def mark_document_published(document_id):
             """,
             (document_id,)
         )
+
+def mark_extraction_failed(document_id):
+    init_db()
+
+    with sqlite3.connect(DB_PATH) as connection:
+        cursor = connection.execute(
+            """
+            UPDATE documents
+            SET status = ?
+            WHERE document_id = ?
+            """,
+            ("extraction_failed", document_id)
+        )
+
+        return cursor.rowcount == 1

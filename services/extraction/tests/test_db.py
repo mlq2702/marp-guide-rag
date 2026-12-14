@@ -1,4 +1,5 @@
 import sqlite3
+import pytest
 
 from db import get_version_pages, init_db, save_version, version_exists
 
@@ -48,3 +49,34 @@ def test_get_version_pages_matches_api_contract():
 def test_get_version_pages_unknown_returns_none():
     # asking for something that doesn't exist returns None (the API will turn this into a 404)
     assert get_version_pages(make_conn(), "nope", "nope") is None
+
+def test_empty_pages_can_be_saved(monkeypatch):
+    conn = make_conn()
+
+    save_version(conn, "doc1", "hashA", "Title", "url", [])
+
+    result = get_version_pages(conn, "doc1", "hashA")
+
+    assert result is not None
+    assert result["pages"] == []
+
+def test_pages_cannot_reference_unknown_version():
+    conn = make_conn()
+    conn.execute("PRAGMA foreign_keys = ON")
+
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute(
+            "INSERT INTO pages VALUES (?, ?, ?, ?)",
+            ("unknown-doc", "unknown-hash", 1, "Some text")
+        )
+
+def test_get_conn_enables_foreign_keys(tmp_path):
+    from db import get_conn
+
+    conn = get_conn(str(tmp_path / "test.db"))
+
+    result = conn.execute("PRAGMA foreign_keys").fetchone()[0]
+
+    assert result == 1
+
+    conn.close()

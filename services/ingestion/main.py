@@ -1,5 +1,6 @@
+
 import logging
-from fastapi import FastAPI, BackgroundTasks
+from fastapi import FastAPI, HTTPException
 from discovery import discover_pdfs
 from uuid import uuid4
 from storage import (
@@ -8,7 +9,10 @@ from storage import (
     get_unpublished_events,
     mark_document_published
 )
-from publisher import publish_event
+from publisher import (
+    publish_event,
+    build_discovery_requested_event
+)
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +53,8 @@ def process_discovery():
     logger.info("Events published: %s", published)
     logger.info("Events failed: %s", failed)
 
+    return failed
+
 
 @app.get("/health")
 def health():
@@ -56,10 +62,21 @@ def health():
 
 
 @app.post("/documents/discover", status_code=202)
-def start_discovery(background_tasks: BackgroundTasks):
+def start_discovery():
     job_id = str(uuid4())
+    event = build_discovery_requested_event(job_id)
 
-    background_tasks.add_task(process_discovery)
+    # send the discovery request to RabbitMQ
+    try:
+        publish_event(event)
+
+    except Exception:
+        logger.exception("Failed to queue discovery request")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Could not queue discovery request"
+        )
 
     return {
         "job_id": job_id,

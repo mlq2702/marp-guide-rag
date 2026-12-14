@@ -132,6 +132,10 @@ POST /chat
 
 Purpose: Receive a user question, coordinate retrieval and LLM generation, and return an answer with source citations.
 
+When insufficient evidence is available, the service returns
+HTTP 200 with an explicit fallback answer and an empty
+citation list.
+
 Body:
 
 ```json
@@ -154,10 +158,16 @@ Response: 200 OK
   ]
 }
 ```
+Inline numerical references correspond to the positions
+in the returned citation list, starting from 1.
 
 Errors:
 
 422 Unprocessable Content: Invalid or empty message.
+503 Service Unavailable: Retrieval or LLM request failure.
+
+See [Answer Generation](answer-generation.md) for the
+generation and citation validation strategy.
 
 ## SERVICE HEALTH ENDPOINTS
 
@@ -200,3 +210,12 @@ Limitations:
   but does not verify OpenRouter availability.
 - Indexing does not continuously verify dependency connectivity.
 - Readiness does not guarantee end-to-end RAG correctness.
+
+## EXTRACTION SERVICE HEALTH ENDPOINT
+
+GET /health
+Purpose: Check whether the Extraction service is running.
+
+Request: No body.
+
+Response: 200 OK
