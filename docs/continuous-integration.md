@@ -105,4 +105,3 @@ to reduce execution time and external dependencies.
 
 Full system end-to-end testing and evaluation of
 generated answers are performed separately.
-

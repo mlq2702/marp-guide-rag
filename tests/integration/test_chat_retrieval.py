@@ -8,7 +8,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 
-def test_chat_retrieval_http_integration(monkeypatch):
+def test_chat_retrieval_http_integration(monkeypatch, tmp_path):
     from services.retrieval import main as retrieval_main
 
     chat_directory = (
@@ -19,6 +19,15 @@ def test_chat_retrieval_http_integration(monkeypatch):
     monkeypatch.syspath_prepend(str(chat_directory))
 
     from services.chat import main as chat_main
+
+    # use a separate database for authentication testing
+    monkeypatch.setattr(
+        chat_main.auth_storage,
+        "DB_PATH",
+        tmp_path / "auth.db"
+    )
+
+    monkeypatch.setenv("AUTH_COOKIE_SECURE", "false")
 
     question = "How can students appeal?"
 
@@ -109,6 +118,24 @@ def test_chat_retrieval_http_integration(monkeypatch):
 
             #sending a request to the actual Chat endpoint
             with TestClient(chat_main.app) as client:
+                # create and authenticate a test user
+                credentials = {
+                    "email": "integration@example.com",
+                    "password": "TestPassword123"
+                }
+
+                registration = client.post(
+                    "/auth/register", json=credentials
+                )
+
+                assert registration.status_code == 201
+
+                login = client.post(
+                    "/auth/login", json=credentials
+                )
+
+                assert login.status_code == 200
+
                 response = client.post(
                     "/chat",
                     json={"message": question}
@@ -116,7 +143,12 @@ def test_chat_retrieval_http_integration(monkeypatch):
 
             assert response.status_code == 200
 
-            assert response.json() == {
+            result = response.json()
+            conversation_id = result.pop("conversation_id")
+
+            assert conversation_id
+
+            assert result == {
                 "answer": answer,
                 "citations": [
                     {
