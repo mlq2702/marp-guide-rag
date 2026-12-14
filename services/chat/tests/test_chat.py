@@ -1,9 +1,42 @@
+from contextlib import contextmanager
 from unittest.mock import Mock
 import pytest
 
 from fastapi.testclient import TestClient
 from citations import NO_SOURCE_ANSWER
 import main
+import auth_storage
+
+
+# use a temporary database for each test
+@pytest.fixture(autouse=True)
+def auth_database(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        auth_storage, "DB_PATH", tmp_path / "test.db"
+    )
+    monkeypatch.setenv("AUTH_COOKIE_SECURE", "false")
+
+
+# log in before testing the protected Chat endpoint
+@contextmanager
+def authenticated_client():
+    with TestClient(main.app) as client:
+        credentials = {
+            "email": "student@example.com",
+            "password": "TestPassword123"
+        }
+
+        response = client.post(
+            "/auth/register", json=credentials
+        )
+        assert response.status_code == 201
+
+        response = client.post(
+            "/auth/login", json=credentials
+        )
+        assert response.status_code == 200
+
+        yield client
 
 
 def test_chat_retrieves_ten_chunks_and_returns_citations(monkeypatch):
@@ -30,7 +63,7 @@ def test_chat_retrieves_ten_chunks_and_returns_citations(monkeypatch):
     monkeypatch.setattr(main, "retrieve_chunks", retrieve)
     monkeypatch.setattr(main, "generate_answer", generate)
 
-    with TestClient(main.app) as client:
+    with authenticated_client() as client:
         response = client.post(
             "/chat",
             json={"message": "Can students submit an appeal?"}
@@ -46,7 +79,9 @@ def test_chat_retrieves_ten_chunks_and_returns_citations(monkeypatch):
 
     assert response.status_code == 200
 
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("conversation_id")
+    assert body == {
         "answer": answer,
         "citations": [
             {
@@ -105,14 +140,16 @@ def test_chat_returns_two_supporting_citations(
         Mock(return_value=answer)
     )
 
-    with TestClient(main.app) as client:
+    with authenticated_client() as client:
         response = client.post(
             "/chat",
             json={"message": "How can students appeal?"}
         )
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("conversation_id")
+    assert body == {
         "answer": answer,
         "citations": [
             {
@@ -136,14 +173,16 @@ def test_chat_skips_llm_when_no_chunks_found(monkeypatch):
     monkeypatch.setattr(main, "retrieve_chunks", retrieve)
     monkeypatch.setattr(main, "generate_answer", generate)
 
-    with TestClient(main.app) as client:
+    with authenticated_client() as client:
         response = client.post(
             "/chat",
             json={"message": "What is the weather today?"}
         )
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("conversation_id")
+    assert body == {
         "answer": NO_SOURCE_ANSWER,
         "citations": []
     }
@@ -168,14 +207,16 @@ def test_chat_rejects_ungrounded_answers(
         Mock(return_value=answer)
     )
 
-    with TestClient(main.app) as client:
+    with authenticated_client() as client:
         response = client.post(
             "/chat",
             json={"message": "How can students appeal?"}
         )
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("conversation_id")
+    assert body == {
         "answer": NO_SOURCE_ANSWER,
         "citations": []
     }
