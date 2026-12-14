@@ -258,7 +258,7 @@ Further testing is still needed to evaluate semantic
 citation accuracy against an independent question catalogue.
 
 The question-answering evaluation has been completed and
-documented in [Final Evaluation](final-evaluation.md).
+documented in [Final Evaluation](answer-final-evaluation.md).
 All 15 HTTP requests succeeded in both configurations,
 and all three insufficient-evidence questions were
 handled correctly.
@@ -267,6 +267,48 @@ Related issues:
 
 - #27 - Answer Generation and Citations
 
+
+## 14 December 2026
+
+### Marco
+
+#### Work completed
+
+I continued working on the CI pipeline by integrating
+the latest changes from develop, including the updated
+RabbitMQ integration testing infrastructure.
+
+Also introduced automated Python linting using Ruff
+and implemented two additional integration tests to
+verify Indexing persistence in Qdrant and HTTP
+communication between Chat and Retrieval.
+
+Finally, I documented the CI pipeline and added a
+workflow status badge to the README.
+
+#### Issues encountered
+
+When merging the latest changes from develop, a minor
+conflict occurred in the CI workflow because both
+branches had added Ingestion to the integration job
+dependencies, but aside from that, nothing else.
+
+#### Current progress
+
+All five integration tests have passed locally, as have
+the updated Ingestion and Extraction test suites and
+the Ruff checks.
+
+The CI implementation is ready for final workflow
+verification and peer review.
+
+Full system integration and end-to-end testing remain
+pending.
+
+Related issues:
+
+- #23 - Establish Continuous Integration Pipeline
+- #29 - End-to-End Testing
 
 ## 13-14 December 2026
 

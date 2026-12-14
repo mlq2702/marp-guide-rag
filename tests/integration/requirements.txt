@@ -1,3 +1,4 @@
 pytest
 qdrant-client
 -r ../../services/ingestion/requirements.txt
+-r ../../services/chat/requirements.txt

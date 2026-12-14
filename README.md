@@ -1,5 +1,6 @@
 
 # MARP-Guide
+[![CI Pipeline](https://github.com/mlq2702/marp-guide-rag/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/mlq2702/marp-guide-rag/actions/workflows/ci.yml)
 
 MARP-Guide is a Retrieval-Augmented Generation (RAG) chatbot designed to help students find information in Lancaster University's Manual of Academic Regulations and Procedures (MARP).
 
@@ -146,6 +147,8 @@ The response contains an LLM-generated answer and citations referencing the retr
 - [API Contracts](docs/api-contracts.md)
 - [Event Schemas](docs/event-schemas.md)
 - [Extraction Service](docs/extraction.md)
+- [Continuous Integration](docs/continuous-integration.md)
+- [Answer and Citation Evaluation](docs/answer-final-evaluation.md)
 
 ## Current Scope
 
