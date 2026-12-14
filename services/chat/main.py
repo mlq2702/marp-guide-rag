@@ -1,14 +1,20 @@
+
 import os
 import logging
 import requests
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, field_validator
 
 from citations import validate_citations, NO_SOURCE_ANSWER
 from retrieval_client import retrieve_chunks, check_retrieval_health
 from llm_client import generate_answer
-from auth_routes import router as auth_router
+from auth_routes import (
+    router as auth_router,
+    get_current_user,
+    check_origin
+)
+import auth_storage
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,6 +28,8 @@ load_dotenv()
 
 app = FastAPI(title="MARP Chat Service")
 app.include_router(auth_router)
+
+
 @app.get("/health")
 def health():
     if (
@@ -49,6 +57,7 @@ def health():
 
 class ChatRequest(BaseModel):
     message: str
+    conversation_id: str | None = None
 
     @field_validator("message")
     @classmethod
@@ -58,8 +67,80 @@ class ChatRequest(BaseModel):
         return value.strip()
 
 
-@app.post("/chat")
-def chat(request: ChatRequest):
+# return the conversations belonging to the current user
+@app.get("/conversations")
+def conversations(user: dict = Depends(get_current_user)):
+    return {
+        "conversations": auth_storage.get_conversations(
+            user["user_id"]
+        )
+    }
+
+
+# return a specific conversation and its messages
+@app.get("/conversations/{conversation_id}")
+def conversation(
+    conversation_id: str,
+    user: dict = Depends(get_current_user)
+):
+    history = auth_storage.get_conversation(
+        user["user_id"], conversation_id
+    )
+
+    if history is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+
+    return history
+
+
+# handle authenticated chat requests and save the conversation
+@app.post("/chat", dependencies=[Depends(check_origin)])
+def chat(
+    request: ChatRequest,
+    user: dict = Depends(get_current_user)
+):
+    user_id = user["user_id"]
+    conversation_id = request.conversation_id
+
+    if conversation_id is not None:
+        if not auth_storage.owns_conversation(
+            user_id, conversation_id
+        ):
+            raise HTTPException(
+                status_code=404,
+                detail="Conversation not found"
+            )
+
+    result = generate_chat_response(request)
+
+    if conversation_id is None:
+        conversation_id = auth_storage.create_conversation(
+            user_id, request.message[:80]
+        )
+
+    saved = auth_storage.save_message(
+        user_id,
+        conversation_id,
+        request.message,
+        result["answer"],
+        result["citations"]
+    )
+
+    if not saved:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found"
+        )
+
+    result["conversation_id"] = conversation_id
+
+    return result
+
+
+def generate_chat_response(request: ChatRequest):
     try:
         #request relevant document chunks from Retrieval
         chunks = retrieve_chunks(request.message, top_k=10)

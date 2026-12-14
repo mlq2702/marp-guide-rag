@@ -1,4 +1,4 @@
-
+import json
 import os
 import sqlite3
 import time
@@ -52,6 +52,33 @@ def init_db():
 
             CREATE INDEX IF NOT EXISTS idx_sessions_user_id
                 ON sessions(user_id);
+    CREATE TABLE IF NOT EXISTS conversations (
+    conversation_id TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+    message_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    conversation_id TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    citations TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (conversation_id)
+        REFERENCES conversations(conversation_id)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversations_user_id
+    ON conversations(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_messages_conversation_id
+    ON messages(conversation_id);
         """)
 
 
@@ -150,3 +177,122 @@ def delete_session(token_hash):
             "DELETE FROM sessions WHERE token_hash = ?",
             (token_hash,)
         )
+
+# create a conversation for a user
+def create_conversation(user_id, title):
+    init_db()
+
+    conversation_id = str(uuid4())
+
+    with connect_db() as connection:
+        connection.execute(
+            """
+            INSERT INTO conversations
+                (conversation_id, user_id, title, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (conversation_id, user_id, title, int(time.time()))
+        )
+
+    return conversation_id
+
+
+# check if the conversation belongs to the user
+def owns_conversation(user_id, conversation_id):
+    init_db()
+
+    with connect_db() as connection:
+        conversation = connection.execute(
+            """
+            SELECT conversation_id
+            FROM conversations
+            WHERE conversation_id = ? AND user_id = ?
+            """,
+            (conversation_id, user_id)
+        ).fetchone()
+
+    return conversation is not None
+
+
+# save a question and its answer
+def save_message(user_id, conversation_id, question, answer, citations):
+    init_db()
+
+    with connect_db() as connection:
+        cursor = connection.execute(
+            """
+            INSERT INTO messages
+                (conversation_id, question, answer, citations, created_at)
+            SELECT conversation_id, ?, ?, ?, ?
+            FROM conversations
+            WHERE conversation_id = ? AND user_id = ?
+            """,
+            (
+                question,
+                answer,
+                json.dumps(citations),
+                int(time.time()),
+                conversation_id,
+                user_id
+            )
+        )
+
+        return cursor.rowcount == 1
+
+
+# return only the user's conversations
+def get_conversations(user_id):
+    init_db()
+
+    with connect_db() as connection:
+        rows = connection.execute(
+            """
+            SELECT conversation_id, title, created_at
+            FROM conversations
+            WHERE user_id = ?
+            ORDER BY created_at DESC, rowid DESC
+            """,
+            (user_id,)
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+# return a conversation and its messages
+def get_conversation(user_id, conversation_id):
+    init_db()
+
+    with connect_db() as connection:
+        conversation = connection.execute(
+            """
+            SELECT conversation_id, title, created_at
+            FROM conversations
+            WHERE conversation_id = ? AND user_id = ?
+            """,
+            (conversation_id, user_id)
+        ).fetchone()
+
+        if conversation is None:
+            return None
+
+        rows = connection.execute(
+            """
+            SELECT message_id, question, answer, citations, created_at
+            FROM messages
+            WHERE conversation_id = ?
+            ORDER BY message_id
+            """,
+            (conversation_id,)
+        ).fetchall()
+
+    messages = []
+
+    for row in rows:
+        message = dict(row)
+        message["citations"] = json.loads(message["citations"])
+        messages.append(message)
+
+    result = dict(conversation)
+    result["messages"] = messages
+
+    return result
