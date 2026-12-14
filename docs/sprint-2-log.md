@@ -205,6 +205,12 @@ Finally, several test were conducted using the actual Chat,
 Retrieval, Qdrant and OpenRouter services, documented the
 answer generation strategy and updated the API contracts.
 
+Later in the day, I prepared a separate evaluation catalogue
+of 15 questions and implemented a script to evaluate the
+actual question-answering pipeline. I compared retrieval
+limits of 10 and 20 and investigated query decomposition
+as a potential alternative.
+
 #### Issues encountered
 
 While conducting the initial tests, I noticed that although
@@ -222,6 +228,12 @@ to identify both the requested and actual model used.
 During the fixed-model tests, one request also failed due
 to an SSL error. The Chat service returned HTTP 503 as
 expected, and the subsequent three requests were successful.
+
+Although both configurations (k=10 and k=20) achieved 10/12 expected
+citation matches, increasing the retrieval limit improved
+some responses while introducing new citation errors.
+Therefore, I decided to retain the original limit of ten
+chunks.
 
 #### Current progress
 
@@ -244,6 +256,12 @@ have been documented in [Answer Generation](answer-generation.md).
 
 Further testing is still needed to evaluate semantic
 citation accuracy against an independent question catalogue.
+
+The question-answering evaluation has been completed and
+documented in [Final Evaluation](final-evaluation.md).
+All 15 HTTP requests succeeded in both configurations,
+and all three insufficient-evidence questions were
+handled correctly.
 
 Related issues:
 

@@ -4,9 +4,71 @@ import time
 import pika
 import config
 from db import get_conn
-from handler import handle_event
+from handler import handle_event, build_event
 
 log = logging.getLogger("extraction")
+
+def on_message(ch, method, properties, body, publish):
+    conn = get_conn()
+
+    try:
+        event = json.loads(body)
+
+        log.info(
+            "received %s event_id=%s correlation_id=%s",
+            event.get("eventType"),
+            event.get("eventId"),
+            event.get("correlationId")
+        )
+
+        result = handle_event(event, conn, publish)
+        log.info("result=%s", result)
+
+        ch.basic_ack(method.delivery_tag)
+
+    except Exception:
+        log.exception("failed to process message")
+
+        if method.redelivered:
+            try:
+                event = json.loads(body)
+
+                if event.get("eventType") == "DocumentDiscovered":
+                    payload = event.get("payload", {})
+
+                    failed_event = build_event(
+                        "DocumentExtractionFailed",
+                        {
+                            "document_id": payload["document_id"]
+                        }
+                    )
+
+                    ch.basic_publish(
+                        exchange=config.EXCHANGE,
+                        routing_key=config.ROUTING_KEY_FAILED,
+                        body=json.dumps(failed_event),
+                        properties=pika.BasicProperties(
+                            content_type="application/json",
+                            delivery_mode=2
+                        ),
+                        mandatory=True
+                    )
+
+                    ch.basic_ack(method.delivery_tag)
+
+                else:
+                    ch.basic_nack(method.delivery_tag, requeue=False)
+
+            except Exception:
+                log.exception("Failed to publish extraction failure event")
+                ch.basic_nack(method.delivery_tag, requeue=True)
+
+        else:
+            ch.basic_nack(method.delivery_tag, requeue=True)
+
+    finally:
+        conn.close()
+
 def run_consumer():
     while True:  # if RabbitMQ isn't ready yet (or drops), wait and try again
         try:
@@ -21,40 +83,32 @@ def run_consumer():
             connection = pika.BlockingConnection(params)
             channel = connection.channel()
             channel.basic_qos(prefetch_count=1)  # take one message at a time
+            channel.confirm_delivery()
 
             def publish(event):
-                """Send an event (e.g. DocumentExtracted) to the shared exchange."""
+                """Publish a DocumentExtracted event."""
                 channel.basic_publish(
-                    exchange=config.EXCHANGE,                  # "marp.events"
-                    routing_key=config.ROUTING_KEY_EXTRACTED,  # "document.extracted"
+                    exchange=config.EXCHANGE,
+                    routing_key=config.ROUTING_KEY_EXTRACTED,
                     body=json.dumps(event),
                     properties=pika.BasicProperties(
                         content_type="application/json",
-                        delivery_mode=2,  # 2 = save the message to disk, so it survives a restart
+                        delivery_mode=2,
                     ),
+                    mandatory=True
                 )
 
-            def on_message(ch, method, properties, body):
-                """Runs once for every message that arrives in our queue."""
-                conn = get_conn()
-                try:
-                    event = json.loads(body)
-                    log.info("received %s event_id=%s correlation_id=%s",
-                             event.get("eventType"), event.get("eventId"),
-                             event.get("correlationId"))
-                    result = handle_event(event, conn, publish)
-                    log.info("result=%s", result)
-                    ch.basic_ack(method.delivery_tag)  # tell RabbitMQ "done, remove it"
-                except Exception:
-                    log.exception("failed to process message")
-                    # First failure: put it back for one retry. Second failure: drop it.
-                    ch.basic_nack(method.delivery_tag, requeue=not method.redelivered)
-                finally:
-                    conn.close()
 
-            channel.basic_consume(queue=config.QUEUE, on_message_callback=on_message)
+
+            channel.basic_consume(
+                queue=config.QUEUE,
+                on_message_callback=lambda ch, method, properties, body:
+                    on_message(ch, method, properties, body, publish)
+            )
+
             log.info("waiting for messages on queue %s", config.QUEUE)
-            channel.start_consuming()   # blocks here and keeps listening
+            channel.start_consuming()
+
         except pika.exceptions.AMQPError:
             log.warning("RabbitMQ problem, retrying in 5 seconds")
             time.sleep(5)

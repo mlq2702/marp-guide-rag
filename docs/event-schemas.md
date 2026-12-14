@@ -7,6 +7,7 @@ All events are published through the RabbitMQ topic exchange `marp.events`.
 | DocumentDiscovered | `document.discovered` | `extraction.documents` |
 | DocumentExtracted | `document.extracted` | `indexing.documents` |
 | ChunksIndexed | `chunks.indexed` | `indexing.completed` |
+| DocumentExtractionFailed | `document.extraction.failed` | `ingestion.extraction.failed` |
 
 ## DocumentDiscoveryRequested
 
@@ -21,7 +22,7 @@ Example event:
 ```json
 {
   "eventType": "DocumentDiscoveryRequested",
-  "eventId": "evt-004",
+  "eventId": "evt-005",
   "timestamp": "...",
   "source": "ingestion",
   "version": 1,
@@ -33,7 +34,6 @@ Example event:
 
 Notes:
 This event replaces the previous FastAPI background task. Successful jobs are acknowledged, failed jobs are requeued for retry and invalid messages are rejected.
-
 
 ## DocumentDiscovered
 
@@ -114,3 +114,28 @@ Example event:
 
 Notes:
 The event is published after successful indexing and routed to the indexing.completed queue. No service currently consumes this event; it is available for future integration.
+
+## DocumentExtractionFailed
+
+Publisher: Extraction
+
+Consumer: Ingestion
+
+Routing key: `document.extraction.failed`
+
+Purpose: Notify Ingestion when a document permanently fails extraction after the retry limit has been reached, allowing its status to be updated.
+
+Example event:
+```json
+
+{
+  "eventType": "DocumentExtractionFailed",
+  "eventId": "evt-004",
+  "timestamp": "...",
+  "source": "extraction",
+  "version": 1,
+  "payload": {
+    "document_id": "..."
+  }
+}
+```
