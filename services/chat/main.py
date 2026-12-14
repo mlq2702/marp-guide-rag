@@ -4,6 +4,7 @@ import logging
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 
 from citations import validate_citations, NO_SOURCE_ANSWER
@@ -12,7 +13,8 @@ from llm_client import generate_answer
 from auth_routes import (
     router as auth_router,
     get_current_user,
-    check_origin
+    check_origin,
+    get_allowed_origins
 )
 import auth_storage
 
@@ -27,6 +29,16 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 app = FastAPI(title="MARP Chat Service")
+
+# allow trusted frontend addresses to communicate with Chat
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_allowed_origins(),
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"]
+)
+
 app.include_router(auth_router)
 
 

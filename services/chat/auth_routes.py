@@ -24,20 +24,27 @@ class Credentials(BaseModel):
     password: str
 
 
-# reject requests from untrusted websites
-def check_origin(request: Request):
-    allowed_origins = os.getenv(
+# return the trusted frontend addresses
+def get_allowed_origins():
+    origins = os.getenv(
         "AUTH_ALLOWED_ORIGINS",
         "http://localhost:3000,http://localhost:5173,"
         "http://127.0.0.1:3000,http://127.0.0.1:5173,"
         "http://localhost:8002,http://127.0.0.1:8002"
-    ).split(",")
+    )
 
+    return [
+        origin.strip()
+        for origin in origins.split(",")
+        if origin.strip()
+    ]
+
+
+# reject requests from untrusted websites
+def check_origin(request: Request):
     origin = request.headers.get("origin")
 
-    if origin and origin not in [
-        value.strip() for value in allowed_origins
-    ]:
+    if origin and origin not in get_allowed_origins():
         raise HTTPException(
             status_code=403,
             detail="Untrusted origin"
@@ -167,7 +174,13 @@ def logout(request: Request, response: Response):
             auth_security.hash_session_token(token)
         )
 
-    response.delete_cookie(COOKIE_NAME, path="/")
+    response.delete_cookie(
+        COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=os.getenv("AUTH_COOKIE_SECURE", "false").lower() == "true",
+        samesite="lax"
+    )
 
     return {"status": "logged out"}
 
