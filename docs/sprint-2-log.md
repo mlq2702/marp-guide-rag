@@ -258,7 +258,7 @@ Further testing is still needed to evaluate semantic
 citation accuracy against an independent question catalogue.
 
 The question-answering evaluation has been completed and
-documented in [Final Evaluation](final-evaluation.md).
+documented in [Final Evaluation](answer-final-evaluation.md).
 All 15 HTTP requests succeeded in both configurations,
 and all three insufficient-evidence questions were
 handled correctly.
@@ -266,3 +266,142 @@ handled correctly.
 Related issues:
 
 - #27 - Answer Generation and Citations
+
+
+## 14 December 2026
+
+### Marco
+
+#### Work completed
+
+I continued working on the CI pipeline by integrating
+the latest changes from develop, including the updated
+RabbitMQ integration testing infrastructure.
+
+Also introduced automated Python linting using Ruff
+and implemented two additional integration tests to
+verify Indexing persistence in Qdrant and HTTP
+communication between Chat and Retrieval.
+
+Finally, I documented the CI pipeline and added a
+workflow status badge to the README.
+
+#### Issues encountered
+
+When merging the latest changes from develop, a minor
+conflict occurred in the CI workflow because both
+branches had added Ingestion to the integration job
+dependencies, but aside from that, nothing else.
+
+#### Current progress
+
+All five integration tests have passed locally, as have
+the updated Ingestion and Extraction test suites and
+the Ruff checks.
+
+The CI implementation is ready for final workflow
+verification and peer review.
+
+Full system integration and end-to-end testing remain
+pending.
+
+Related issues:
+
+- #23 - Establish Continuous Integration Pipeline
+- #29 - End-to-End Testing
+
+## 13-14 December 2026
+
+### Moustafa
+
+#### Work completed
+
+Initially, I synchronised the discovery event branch with
+develop and resolved the documentation conflict caused by
+the addition of the extraction failure event.
+
+Following that, I continued implementing user authentication
+within the Chat service, using SQLite for storage and Argon2id
+for password hashing.
+
+I implemented registration, login, cookie-based sessions,
+logout and session expiration. I also protected the Chat
+endpoint and added private conversation history with
+ownership checks.
+
+I added 16 automated authentication tests and adapted the
+existing Chat tests and evaluation script to support
+authenticated requests.
+
+Finally, I configured CORS for frontend communication,
+added persistent Docker storage and updated the API
+contracts and authentication documentation.
+
+#### Issues encountered
+
+Five existing Chat tests initially failed because the
+Chat endpoint now requires authentication. I resolved
+this by adding authenticated test sessions and updating
+the response assertions to include the conversation ID.
+
+#### Current progress
+
+All 33 automated Chat tests have passed locally,
+including 16 new authentication tests.
+
+CORS testing confirmed that trusted frontend requests
+are accepted and untrusted origins are rejected.
+
+Docker testing confirmed that user accounts and sessions
+remain available after container recreation.
+
+All 12 CI checks for the discovery event pull request
+have also passed.
+
+Frontend integration, final end-to-end testing and
+authentication CI verification remain pending.
+
+Related issues:
+
+- #19 - Authentication Design
+- #28 - Extend Event-Driven Architecture to 5+ Events
+- #35 - Implement user authentication
+- #36 - Test authentication and user sessions
+
+## 12-13 December 2026
+
+### Moustafa
+
+#### Work completed
+
+My Ingestion improvements were  merged into develop through PR #50.
+
+Following that, I documented the design for cookie-based authentication and started implementing the user database and secure password hashing.
+
+I then worked on extending the event-driven architecture by introducing DocumentDiscoveryRequested. This replaced the existing FastAPI background task with a RabbitMQ queue, allowing discovery requests to remain queued until the Ingestion worker is available.
+
+I added the consumer, updated the existing publisher and configured Docker Compose to run the worker. I also added seven unit tests and a RabbitMQ integration test to the existing testing pipeline.
+
+Finally, I updated the event schemas, architecture diagram and API contracts.
+
+#### Issues encountered
+
+The discovery process needed to handle failed jobs without losing requests. I implemented message acknowledgements and requeuing for failed jobs, while reusing the existing document registry to prevent unnecessary duplicate publishing.
+
+#### Current progress
+
+All 16 Ingestion unit tests and three integration tests have passed locally.
+
+Docker testing confirmed that a queued discovery request was successfully consumed, resulting in 18 discovered PDFs and 18 published DocumentDiscovered events with no publishing failures.
+
+The automated RabbitMQ integration test also verified duplicate prevention during repeated discovery requests.
+
+The new event implementation is ready for CI verification and peer review. Failed jobs can be retried, although a maximum retry limit has not been implemented.
+
+The next step is to continue user authentication and session management.
+
+Related issues:
+
+- #19 - Authentication design
+- #28 - Extend Event-Driven Architecture to 5+ Events
+- #35 - Implement user authentication (progress made)

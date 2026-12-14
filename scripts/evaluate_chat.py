@@ -1,4 +1,5 @@
 import argparse
+from getpass import getpass
 import hashlib
 import json
 import subprocess
@@ -28,7 +29,7 @@ def citation_key(citation):
     )
 
 
-def evaluate_question(question):
+def evaluate_question(question, session):
     result = {
         "id": question["id"],
         "question": question["question"],
@@ -40,7 +41,7 @@ def evaluate_question(question):
     start = time.perf_counter()
 
     try:
-        response = requests.post(
+        response = session.post(
             CHAT_URL,
             json={"message": question["question"]},
             timeout=150
@@ -144,6 +145,29 @@ def main():
 
     args = parser.parse_args()
 
+    email = input("Account email: ").strip()
+    password = getpass("Account password: ")
+
+    with requests.Session() as session:
+        response = session.post(
+            CHAT_URL.rsplit("/", 1)[0] + "/auth/login",
+            json={"email": email, "password": password},
+            timeout=30
+        )
+        response.raise_for_status()
+
+        print("Authentication successful")
+
+        try:
+            run_evaluation(args, session)
+        finally:
+            session.post(
+                CHAT_URL.rsplit("/", 1)[0] + "/auth/logout",
+                timeout=30
+            ).raise_for_status()
+
+
+def run_evaluation(args, session):
     catalogue_bytes = CATALOGUE_PATH.read_bytes()
     catalogue = json.loads(catalogue_bytes)
 
@@ -170,7 +194,7 @@ def main():
             flush=True
         )
 
-        result = evaluate_question(question)
+        result = evaluate_question(question, session)
         report["results"].append(result)
 
         report["summary"] = summarise(
