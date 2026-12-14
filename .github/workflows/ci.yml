@@ -234,4 +234,3 @@ jobs:
 
       - name: Run lint checks
         run: python -m ruff check services scripts tests
-        

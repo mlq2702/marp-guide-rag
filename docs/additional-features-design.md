@@ -182,7 +182,164 @@ latency of 187.41 ms in the local evaluation.
 Full Docker deployment and independent evaluation of answer
 correctness and citation accuracy remain pending.
 
-
 ## Tier 1 - User Authentication and Session Management
 
-Design pending.
+Related issues: #19, #35, #36
+
+### A. Feature description
+
+The aim is to allow users to register, log in and access their own conversations using cookie-based authentication.
+
+#### User stories and acceptance criteria
+
+**User story 1**
+
+As a student, I want to create an account and log in securely.
+
+- Users can register and log in.
+- Passwords are securely hashed.
+- Duplicate accounts and incorrect credentials are rejected.
+
+**User story 2**
+
+As a student, I want to remain logged in while using the chatbot.
+
+- A session cookie is created after login.
+- Invalid and expired sessions are rejected.
+- Logging out invalidates the session.
+
+**User story 3**
+
+As a student, I want to keep my conversations private.
+
+- Conversations are linked to individual accounts.
+- Users cannot access other users' conversations.
+
+### B. Architecture
+
+Authentication will be implemented within the existing Chat service. SQLite will store user accounts, sessions and conversations.
+
+```mermaid
+flowchart TD
+    F[Frontend] <-->|Cookie-based requests| C[Chat Service]
+    C --> A[Authentication and Sessions]
+    A --> DB[(SQLite)]
+    C --> DB
+    C --> R[Retrieval Service]
+    C --> L[LLM Provider]
+```
+
+The existing Retrieval and answer generation logic will remain unchanged.
+
+### C. Interfaces
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /auth/register | Register an account |
+| POST | /auth/login | Log in |
+| POST | /auth/logout | Log out |
+| GET | /auth/me | Check the current user |
+| GET | /conversations | Retrieve user conversations |
+| GET | /conversations/{id} | Retrieve a conversation |
+
+The existing POST /chat endpoint will require authentication and accept an optional conversation ID. Its answer and citations fields will be preserved.
+
+Invalid sessions will return 401, and attempts to access another user's conversation will return 404.
+
+No additional RabbitMQ events are required for this feature.
+
+### D. Technical approach
+
+Passwords will be hashed using Argon2id. After login, a random session token will be generated, stored as a hash in SQLite and returned to the browser through a cookie.
+
+Cookies will use HttpOnly, SameSite=Lax and Secure when HTTPS is enabled. Sessions will initially expire after 24 hours. Trusted origin checks will protect state-changing requests against CSRF.
+
+The frontend will include cookies in authenticated requests, with CORS restricted to trusted origins where necessary.
+
+The database will contain four tables:
+
+| Table | Stored information |
+|---|---|
+| users | User ID, email and password hash |
+| sessions | Token hash, user ID and expiry |
+| conversations | Conversation ID and user ID |
+| messages | Conversation ID, questions, answers and citations |
+
+JWT authentication was considered as an alternative. Server-side sessions were selected because they simplify logout, session invalidation and access control.
+
+### E. Implementation plan
+
+| Stage | Task | Owner | Issue |
+|---|---|---|---|
+| 1 | Design authentication and session management | Moustafa, Marco | #19 |
+| 2 | Implement account registration and secure login | Moustafa | #35 |
+| 3 | Implement cookie-based sessions and logout | Moustafa | #35 |
+| 4 | Protect chat endpoints and isolate user conversations | Moustafa | #35 |
+| 5 | Integrate authentication with the frontend | Moustafa, Nazly | #35 |
+| 6 | Test authentication, security and session management | Moustafa | #36 |
+
+Each stage will be verified before moving to the next. The completed implementation will undergo automated testing, CI checks and peer review before merging into develop.
+
+### F. Verification
+
+Automated tests will cover:
+
+- Registration and password hashing.
+- Successful and unsuccessful login attempts.
+- Invalid and expired sessions.
+- Logout and session invalidation.
+- Conversation isolation between users.
+- Rejection of unauthorised requests and untrusted origins.
+
+Tests will be integrated into CI, followed by Docker and frontend integration testing.
+
+### G. Implementation outcome
+
+Authentication and session management have been implemented
+within the existing Chat service without introducing
+additional microservices.
+
+The implementation includes:
+
+- `auth_storage.py`: SQLite storage for users, sessions,
+  conversations and messages.
+- `auth_security.py`: Argon2id password hashing and secure
+  session token generation.
+- `auth_routes.py`: Registration, login, logout and
+  authenticated user endpoints.
+- `main.py`: Protected Chat endpoints, conversation history
+  and frontend communication through CORS.
+
+User sessions expire after 24 hours. Passwords and session
+tokens are stored as hashes rather than their original values.
+
+Conversations are linked to individual user accounts.
+Ownership checks prevent users from accessing or adding
+messages to another user's conversation.
+
+Docker Compose has been updated with a persistent volume
+to preserve accounts, sessions and conversation history.
+
+### H. Verification results
+
+All 16 authentication tests and 17 existing Chat tests
+passed locally, giving a total of 33 passing automated tests.
+
+Additional manual checks verified trusted frontend origins,
+cookie communication and rejection of untrusted origins.
+
+Docker testing confirmed successful registration, login,
+logout and persistence of accounts and sessions after
+container recreation.
+
+The existing Chat evaluation script has also been updated
+to authenticate before submitting questions.
+
+### I. Current limitations
+
+- Previous conversation messages are stored but are not
+  currently provided to the LLM as context.
+- Login rate limiting has not been implemented.
+- HTTPS deployments require secure cookies to be enabled.
+- Full browser integration and end-to-end testing remain
+  pending.

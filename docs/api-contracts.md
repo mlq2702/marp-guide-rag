@@ -133,11 +133,14 @@ Errors:
 422 Unprocessable Content: Invalid query or parameters.
 
 
+
 ## CHAT SERVICE API:
 
 POST /chat
 
 Purpose: Receive a user question, coordinate retrieval and LLM generation, and return an answer with source citations.
+
+A valid session cookie is required.
 
 When insufficient evidence is available, the service returns
 HTTP 200 with an explicit fallback answer and an empty
@@ -147,9 +150,14 @@ Body:
 
 ```json
 {
-  "message": "Under what circumstances can a student submit an academic appeal?"
+  "message": "Under what circumstances can a student submit an academic appeal?",
+  "conversation_id": null
 }
 ```
+
+The conversation_id is optional. If it is not provided, a new
+conversation is created. If provided, the conversation must
+belong to the authenticated user.
 
 Response: 200 OK
 
@@ -162,19 +170,194 @@ Response: 200 OK
       "page_number": 12,
       "url": "https://example.com/regulations.pdf"
     }
-  ]
+  ],
+  "conversation_id": "..."
 }
 ```
+
 Inline numerical references correspond to the positions
 in the returned citation list, starting from 1.
 
+Questions, answers and citations are stored in the user's
+conversation history.
+
 Errors:
 
+401 Unauthorized: Missing, invalid or expired session.
+403 Forbidden: Untrusted request origin.
+404 Not Found: Conversation does not exist or belongs to another user.
 422 Unprocessable Content: Invalid or empty message.
 503 Service Unavailable: Retrieval or LLM request failure.
 
 See [Answer Generation](answer-generation.md) for the
 generation and citation validation strategy.
+
+
+## AUTHENTICATION API:
+
+POST /auth/register
+
+Purpose: Create a new user account.
+
+Body:
+
+```json
+{
+  "email": "student@example.com",
+  "password": "ExamplePassword123"
+}
+```
+
+Passwords must contain between 12 and 128 characters.
+
+Response: 201 Created
+
+```json
+{
+  "user_id": "...",
+  "email": "student@example.com"
+}
+```
+
+Errors:
+
+400 Bad Request: Invalid email or password length.
+403 Forbidden: Untrusted request origin.
+409 Conflict: Email already registered.
+422 Unprocessable Content: Invalid request body.
+
+
+POST /auth/login
+
+Purpose: Authenticate a user and create a session.
+
+Body:
+
+```json
+{
+  "email": "student@example.com",
+  "password": "ExamplePassword123"
+}
+```
+
+Response: 200 OK
+
+```json
+{
+  "user_id": "...",
+  "email": "student@example.com"
+}
+```
+
+A session cookie named marp_session is returned.
+The session expires after 24 hours.
+
+Errors:
+
+401 Unauthorized: Incorrect email or password.
+403 Forbidden: Untrusted request origin.
+422 Unprocessable Content: Invalid request body.
+
+
+POST /auth/logout
+
+Purpose: Invalidate the current session and remove its cookie.
+
+Request: No body.
+
+Response: 200 OK
+
+```json
+{
+  "status": "logged out"
+}
+```
+
+Errors:
+
+403 Forbidden: Untrusted request origin.
+
+
+GET /auth/me
+
+Purpose: Retrieve the currently authenticated user.
+
+Request: No body.
+
+Response: 200 OK
+
+```json
+{
+  "user_id": "...",
+  "email": "student@example.com"
+}
+```
+
+Errors:
+
+401 Unauthorized: Missing, invalid or expired session.
+
+
+## CONVERSATION API:
+
+GET /conversations
+
+Purpose: Retrieve the conversations belonging to the authenticated user.
+
+Response: 200 OK
+
+```json
+{
+  "conversations": [
+    {
+      "conversation_id": "...",
+      "title": "Exam regulations",
+      "created_at": 1797256800
+    }
+  ]
+}
+```
+
+Errors:
+
+401 Unauthorized: Missing, invalid or expired session.
+
+
+GET /conversations/{conversation_id}
+
+Purpose: Retrieve a specific conversation and its saved messages.
+
+Response: 200 OK
+
+```json
+{
+  "conversation_id": "...",
+  "title": "Exam regulations",
+  "created_at": 1797256800,
+  "messages": [
+    {
+      "message_id": 1,
+      "question": "What are the exam regulations?",
+      "answer": "According to the academic regulations...",
+      "citations": [],
+      "created_at": 1797256800
+    }
+  ]
+}
+```
+
+Errors:
+
+401 Unauthorized: Missing, invalid or expired session.
+404 Not Found: Conversation does not exist or belongs to another user.
+
+All timestamps are stored as Unix timestamps.
+
+Conversation history stores previous questions and answers.
+Previous messages are not currently passed to the LLM as context.
+
+Frontend requests must include credentials to allow the
+browser to send and receive session cookies.
 
 ## SERVICE HEALTH ENDPOINTS
 
