@@ -11,5 +11,6 @@ RABBITMQ_VHOST = os.environ.get("RABBITMQ_VHOST", "/")
 EXCHANGE = "marp.events" # the "post office"
 QUEUE = "extraction.documents" # our mailbox (receives document.discovered)
 ROUTING_KEY_EXTRACTED = "document.extracted"  #address we use when announcing we're done
+ROUTING_KEY_FAILED = "document.extraction.failed"
 
 DB_PATH = os.environ.get("DB_PATH", "data/extraction.db")
