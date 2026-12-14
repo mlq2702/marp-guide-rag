@@ -8,6 +8,7 @@ from pydantic import BaseModel, field_validator
 from citations import validate_citations, NO_SOURCE_ANSWER
 from retrieval_client import retrieve_chunks, check_retrieval_health
 from llm_client import generate_answer
+from auth_routes import router as auth_router
 
 logging.basicConfig(
     level=logging.INFO,
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 load_dotenv()
 
 app = FastAPI(title="MARP Chat Service")
+app.include_router(auth_router)
 @app.get("/health")
 def health():
     if (
