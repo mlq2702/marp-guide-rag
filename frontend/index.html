@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARP Guide</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <!-- Authentication screen -->
+    <section id="auth-screen" class="auth-screen">
+
+        <div class="auth-card">
+            <h1>MARP Guide</h1>
+            <p>Your academic regulations assistant</p>
+
+            <h2 id="auth-title">Welcome back</h2>
+
+            <form id="auth-form">
+                <label for="email">Email address</label>
+                <input type="email" id="email"
+                       placeholder="Enter your email" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                       placeholder="Enter your password" required>
+
+                <p id="auth-error" role="alert"></p>
+
+                <button type="submit" id="auth-submit">
+                    Log in
+                </button>
+            </form>
+
+            <button type="button" id="auth-toggle">
+                Don't have an account? Register
+            </button>
+        </div>
+
+    </section>
+
+    <!-- Main application -->
+    <div id="chat-screen" class="chat-screen" hidden>
+
+        <!-- Conversation sidebar -->
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+                <h1>MARP Guide</h1>
+                <button id="close-sidebar"
+                        aria-label="Close menu">×</button>
+            </div>
+
+            <button id="new-chat" class="new-chat">
+                + New chat
+            </button>
+
+            <div class="history-section">
+                <h2>Recent</h2>
+                <nav id="conversation-list"
+                     aria-label="Conversation history"></nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <p id="user-email"></p>
+                <button id="logout-button">Log out</button>
+            </div>
+
+        </aside>
+
+        <div id="sidebar-overlay" hidden></div>
+
+        <!-- Main chat area -->
+        <main class="main-content">
+
+            <header class="main-header">
+                <button id="menu-button"
+                        aria-label="Open menu">☰</button>
+
+                <img src="assets/lancaster-logo.png"
+                     alt="Lancaster University"
+                     class="university-logo">
+            </header>
+
+            <section id="chat-messages"
+                     class="chat-messages"
+                     aria-label="Chat messages"
+                     aria-live="polite">
+
+                <div id="welcome-message">
+                    <h2>What can I help you find?</h2>
+                    <p>
+                        Ask questions about university regulations,
+                        assessments and academic procedures.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- Message input area -->
+            <div class="chat-bottom">
+
+                <div id="suggested-questions"
+                     class="suggested-questions">
+
+                    <button class="suggestion">
+                        Can I get an extension?
+                    </button>
+
+                    <button class="suggestion">
+                        How do resits work?
+                    </button>
+
+                    <button class="suggestion">
+                        What happens if I hand in late?
+                    </button>
+
+                </div>
+
+                <form id="chat-form" class="chat-form">
+                    <textarea id="message-input"
+                              placeholder="Ask about university regulations"
+                              aria-label="Your question"
+                              rows="1" required></textarea>
+
+                    <button type="submit" id="send-button">
+                        Send
+                    </button>
+                </form>
+
+                <p id="chat-error" role="alert"></p>
+
+                <p class="disclaimer">
+                    AI-generated answers may contain errors.
+                    Always verify the original MARP documents.
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
