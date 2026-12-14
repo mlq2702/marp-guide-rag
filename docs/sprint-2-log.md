@@ -367,3 +367,41 @@ Related issues:
 - #28 - Extend Event-Driven Architecture to 5+ Events
 - #35 - Implement user authentication
 - #36 - Test authentication and user sessions
+
+## 12-13 December 2026
+
+### Moustafa
+
+#### Work completed
+
+My Ingestion improvements were  merged into develop through PR #50.
+
+Following that, I documented the design for cookie-based authentication and started implementing the user database and secure password hashing.
+
+I then worked on extending the event-driven architecture by introducing DocumentDiscoveryRequested. This replaced the existing FastAPI background task with a RabbitMQ queue, allowing discovery requests to remain queued until the Ingestion worker is available.
+
+I added the consumer, updated the existing publisher and configured Docker Compose to run the worker. I also added seven unit tests and a RabbitMQ integration test to the existing testing pipeline.
+
+Finally, I updated the event schemas, architecture diagram and API contracts.
+
+#### Issues encountered
+
+The discovery process needed to handle failed jobs without losing requests. I implemented message acknowledgements and requeuing for failed jobs, while reusing the existing document registry to prevent unnecessary duplicate publishing.
+
+#### Current progress
+
+All 16 Ingestion unit tests and three integration tests have passed locally.
+
+Docker testing confirmed that a queued discovery request was successfully consumed, resulting in 18 discovered PDFs and 18 published DocumentDiscovered events with no publishing failures.
+
+The automated RabbitMQ integration test also verified duplicate prevention during repeated discovery requests.
+
+The new event implementation is ready for CI verification and peer review. Failed jobs can be retried, although a maximum retry limit has not been implemented.
+
+The next step is to continue user authentication and session management.
+
+Related issues:
+
+- #19 - Authentication design
+- #28 - Extend Event-Driven Architecture to 5+ Events
+- #35 - Implement user authentication (progress made)
