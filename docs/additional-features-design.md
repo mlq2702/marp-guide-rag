@@ -292,3 +292,54 @@ Automated tests will cover:
 - Rejection of unauthorised requests and untrusted origins.
 
 Tests will be integrated into CI, followed by Docker and frontend integration testing.
+
+### G. Implementation outcome
+
+Authentication and session management have been implemented
+within the existing Chat service without introducing
+additional microservices.
+
+The implementation includes:
+
+- `auth_storage.py`: SQLite storage for users, sessions,
+  conversations and messages.
+- `auth_security.py`: Argon2id password hashing and secure
+  session token generation.
+- `auth_routes.py`: Registration, login, logout and
+  authenticated user endpoints.
+- `main.py`: Protected Chat endpoints, conversation history
+  and frontend communication through CORS.
+
+User sessions expire after 24 hours. Passwords and session
+tokens are stored as hashes rather than their original values.
+
+Conversations are linked to individual user accounts.
+Ownership checks prevent users from accessing or adding
+messages to another user's conversation.
+
+Docker Compose has been updated with a persistent volume
+to preserve accounts, sessions and conversation history.
+
+### H. Verification results
+
+All 16 authentication tests and 17 existing Chat tests
+passed locally, giving a total of 33 passing automated tests.
+
+Additional manual checks verified trusted frontend origins,
+cookie communication and rejection of untrusted origins.
+
+Docker testing confirmed successful registration, login,
+logout and persistence of accounts and sessions after
+container recreation.
+
+The existing Chat evaluation script has also been updated
+to authenticate before submitting questions.
+
+### I. Current limitations
+
+- Previous conversation messages are stored but are not
+  currently provided to the LLM as context.
+- Login rate limiting has not been implemented.
+- HTTPS deployments require secure cookies to be enabled.
+- Full browser integration and end-to-end testing remain
+  pending.

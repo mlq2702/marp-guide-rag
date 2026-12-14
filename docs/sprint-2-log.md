@@ -266,3 +266,62 @@ handled correctly.
 Related issues:
 
 - #27 - Answer Generation and Citations
+
+
+## 13-14 December 2026
+
+### Moustafa
+
+#### Work completed
+
+Initially, I synchronised the discovery event branch with
+develop and resolved the documentation conflict caused by
+the addition of the extraction failure event.
+
+Following that, I continued implementing user authentication
+within the Chat service, using SQLite for storage and Argon2id
+for password hashing.
+
+I implemented registration, login, cookie-based sessions,
+logout and session expiration. I also protected the Chat
+endpoint and added private conversation history with
+ownership checks.
+
+I added 16 automated authentication tests and adapted the
+existing Chat tests and evaluation script to support
+authenticated requests.
+
+Finally, I configured CORS for frontend communication,
+added persistent Docker storage and updated the API
+contracts and authentication documentation.
+
+#### Issues encountered
+
+Five existing Chat tests initially failed because the
+Chat endpoint now requires authentication. I resolved
+this by adding authenticated test sessions and updating
+the response assertions to include the conversation ID.
+
+#### Current progress
+
+All 33 automated Chat tests have passed locally,
+including 16 new authentication tests.
+
+CORS testing confirmed that trusted frontend requests
+are accepted and untrusted origins are rejected.
+
+Docker testing confirmed that user accounts and sessions
+remain available after container recreation.
+
+All 12 CI checks for the discovery event pull request
+have also passed.
+
+Frontend integration, final end-to-end testing and
+authentication CI verification remain pending.
+
+Related issues:
+
+- #19 - Authentication Design
+- #28 - Extend Event-Driven Architecture to 5+ Events
+- #35 - Implement user authentication
+- #36 - Test authentication and user sessions
