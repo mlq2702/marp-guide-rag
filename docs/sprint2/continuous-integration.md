@@ -98,6 +98,21 @@ Docker build verification:
 
     docker compose --env-file .env.example build
 
+## Branch Protection
+
+Branch protection rules enforce the following requirements
+before merging changes into develop and main:
+
+- Changes must be submitted through a pull request.
+- At least one approval is required.
+- All eight CI status checks must pass.
+- Branches must be up to date before merging.
+- Administrators cannot bypass these requirements.
+- Force pushes and branch deletion are disabled.
+
+These rules ensure that changes are reviewed and automatically
+verified before integration.
+
 ## Limitations
 
 The automated pipeline avoids external LLM requests

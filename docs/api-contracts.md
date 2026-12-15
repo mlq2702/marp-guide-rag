@@ -189,7 +189,7 @@ Errors:
 422 Unprocessable Content: Invalid or empty message.
 503 Service Unavailable: Retrieval or LLM request failure.
 
-See [Answer Generation](answer-generation.md) for the
+See [Answer Generation](sprint2/answer-generation.md) for the
 generation and citation validation strategy.
 
 
@@ -409,3 +409,23 @@ Purpose: Check whether the Extraction service is running.
 Request: No body.
 
 Response: 200 OK
+
+{
+  "status": "ok",
+  "service": "extraction-service"
+}
+
+## INGESTION SERVICE HEALTH ENDPOINT
+
+GET /health
+
+Purpose: Check whether the Ingestion API is running.
+
+Request: No body.
+
+Response: 200 OK
+
+{"status": "ok"}
+
+This endpoint does not verify RabbitMQ connectivity
+or Ingestion Worker availability.

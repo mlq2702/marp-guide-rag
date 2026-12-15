@@ -1,0 +1,15 @@
+﻿Test document: marp-f704d1eafae3e76e
+DocumentDiscovered published
+Current status: discovered
+Current status: extraction_failed
+EXTRACTION FAILURE E2E PASSED
+
+Additional verification output:
+
+Name              Count
+----              -----
+discovered           18
+extraction_failed     1
+
+Qdrant points_count:
+987

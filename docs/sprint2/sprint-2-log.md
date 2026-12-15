@@ -405,3 +405,54 @@ Related issues:
 - #19 - Authentication design
 - #28 - Extend Event-Driven Architecture to 5+ Events
 - #35 - Implement user authentication (progress made)
+
+## 14-15 December 2026
+
+### Marco
+
+#### Work completed
+
+Following the approval and integration of the CI pipeline through PR #56, I configured branch protection rules to require peer review and successful CI checks before merging changes.
+
+Once Authentication and Frontend were integrated into develop (by my teammates), I started verifying the complete system.
+
+For this, I created a separate Docker Compose environment with empty persistent volumes to ensure that previously processed documents were not being used during the end-to-end testing.
+
+Authentication was also tested with session isolation and conversation ownership using two different user accounts. I also verified the complete document processing pipeline, answer generation through the Frontend, citation links and fallback behaviour.
+
+Additionally, I introduced a document with an unavailable URL to verify that extraction failures were properly communicated to Ingestion through RabbitMQ.
+
+Following the tests, I saved the verification scripts and their original results in the repository so that the tests could be reproduced.
+
+Finally, I updated the related documentation to reflect the final implementation. I also reviewed the existing event schemas and logging across the services.
+
+#### Issues encountered
+
+Although the answer generated during the Frontend testing contained both expected citations, some additional citations were not entirely relevant to the question. Although this was already documented in the limitations found during the previous answer evaluation.
+
+Another aspect that needed to be addressed was that Authentication had been implemented within Chat rather than as an independent microservice, as initially planned. I documented the advantages and disadvantages of this approach in ADR-007.
+
+Regarding logging, I noticed that not all services followed the same logging format, although application logs were available through Docker Compose.
+
+#### Current progress
+
+All nine containers started successfully in the isolated environment.
+
+All 18 discovered MARP documents were successfully processed and indexed, resulting in 987 chunks in Qdrant, with no missing or unexpected documents.
+
+The authentication and session isolation checks passed, as did the extraction failure test. The failed document was correctly recorded in Ingestion without affecting the existing indexed chunks.
+
+All five event types were verified.
+
+The E2E testing results and reproduction instructions have been documented in [End-to-End Testing](end-to-end-testing.md).
+
+The main implementation and functional testing are now complete. 
+
+The remaining work consists of finalising the Scrum documentation. 
+
+Related issues:
+
+- #22 - Improve Service Logging
+- #23 - Establish Continuous Integration Pipeline
+- #27 - Answer Generation and Citations
+- #29 - End-to-End Testing

@@ -4,39 +4,36 @@
 
 MARP-Guide is a Retrieval-Augmented Generation (RAG) chatbot designed to help students find information in Lancaster University's Manual of Academic Regulations and Procedures (MARP).
 
-The system processes official PDF documents and allows users to ask questions in natural language. Answers are generated using relevant document excerpts and include citations to their sources (high precision for the citations is still on the works).
+The system processes official PDF documents and allows users to ask questions in natural language. Answers are generated using relevant document excerpts and include citations to their sources.
 
 ## Architecture
 
-MARP-Guide follows a microservices and event-driven architecture, consisting of five Python services supported by RabbitMQ and Qdrant.
 
-```mermaid
-flowchart LR
-    ING["Ingestion"] --> MQ["RabbitMQ"]
-    MQ --> EXT["Extraction"]
-    EXT --> MQ
-    MQ --> IDX["Indexing"]
-    IDX --> Q[("Qdrant")]
+## Architecture
 
-    CHAT["Chat"] --> RET["Retrieval"]
-    RET --> Q
-    CHAT --> LLM["OpenRouter"]
-```
+MARP-Guide follows a microservices and event-driven architecture, consisting of five Python microservices supported by RabbitMQ and Qdrant.
+
+![MARP-Guide Architecture](docs/assets/architecture-overview.png)
 
 Document discovery, extraction and indexing happen asynchronously through RabbitMQ.
-When users submit questions, Chat communicates with Retrieval to obtain relevant document chunks before requesting an answer from OpenRouter.
+
+Users interact with the system through an Nginx-based web frontend. Chat manages authentication, private conversations and answer generation, while Retrieval combines dense vector search with BM25 lexical search.
 
 For more details, see [Architecture Overview](docs/architecture-overview.md).
 
+
 ## Technology Stack
 
-- **Python 3.11 and FastAPI:** Microservices and REST APIs.
+- **Python 3.11/3.12 and FastAPI:** Microservices and REST APIs.
 - **RabbitMQ:** Event-driven communication between services.
-- **SQLite:** Storage for extracted document data.
+- **SQLite:** Persistent storage for document metadata, extracted text, user accounts, sessions and conversations.
 - **Sentence Transformers and MiniLM:** Text embeddings.
-- **Qdrant:** Vector storage and similarity search.
+- **Qdrant:** Vector storage and dense similarity search.
 - **OpenRouter:** LLM-based answer generation.
 - **Docker and Docker Compose:** Containerisation and orchestration.
+- **HTML, CSS and JavaScript:** Web frontend.
+- **Nginx:** Static file serving and reverse proxy.
+- **Pytest, Ruff and GitHub Actions:** Automated testing, linting and continuous integration.
 
 For the complete list, see [Technology Stack](docs/tech-stack.md).
 
@@ -52,7 +49,7 @@ For the complete list, see [Technology Stack](docs/tech-stack.md).
 **1. Clone the repository:**
 
 ```bash
-git clone <REPOSITORY_URL>
+git clone https://github.com/mlq2702/marp-guide-rag.git
 cd marp-guide-rag
 ```
 
@@ -73,10 +70,12 @@ Reminder: do not commit `.env`, as it contains your private API key.
 **3. Start the application:**
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait --wait-timeout 300
 ```
 
-Docker Compose starts the five microservices, RabbitMQ and Qdrant. The initial build may take longer (In our initial local testing it took 17 min) because machine learning dependencies and the embedding model must be downloaded.
+Docker Compose starts nine containers, including the five Python microservices, the Ingestion Worker, Frontend, RabbitMQ and Qdrant.
+
+The initial build may take longer because machine learning dependencies and the embedding model must be downloaded.
 
 **4. Check container status:**
 
@@ -84,9 +83,9 @@ Docker Compose starts the five microservices, RabbitMQ and Qdrant. The initial b
 docker compose ps
 ```
 
-All seven containers should be running. Indexing operates as a background worker rather than exposing a REST API.
+All nine containers should be running. Indexing and the Ingestion Worker process document-related events in the background.
 
-## API Usage
+## Using MARP-Guide
 notes:
 The following examples use Windows PowerShell. The API endpoints are accessible through `localhost` because Docker Compose exposes the services' ports to the host machine.
 
@@ -99,7 +98,7 @@ Trigger document discovery through the Ingestion service:
 Invoke-RestMethod -Method Post -Uri "http://localhost:8004/documents/discover"
 ```
 
-Ingestion publishes document discovery events. Extraction and Indexing then process the documents asynchronously.
+The Ingestion API publishes a DocumentDiscoveryRequested event and returns HTTP 202. The Ingestion Worker discovers the documents, which are subsequently processed by Extraction and Indexing.
 
 ### 2. Monitor Document Indexing
 
@@ -120,20 +119,19 @@ Wait until document processing has completed before submitting questions. The nu
 
 ### 3. Ask the Chatbot
 
-Send a question to the Chat service:
 
-```powershell
-$body = @{
-    message = "Under what circumstances can a student submit an academic appeal?"
-} | ConvertTo-Json
+### 3. Use the Chatbot
 
-Invoke-RestMethod -Method Post `
-    -Uri "http://localhost:8002/chat" `
-    -ContentType "application/json" `
-    -Body $body
-```
+Once document processing has completed, open:
 
-The response contains an LLM-generated answer and citations referencing the retrieved MARP documents.
+http://localhost:3000
+
+Register an account, log in and submit a question.
+
+The interface displays generated answers with clickable document citations and provides access to private conversation history.
+
+For authenticated API requests, see [API Contracts](docs/api-contracts.md).
+
 
 ### Other Interfaces
 
@@ -147,14 +145,35 @@ The response contains an LLM-generated answer and citations referencing the retr
 - [API Contracts](docs/api-contracts.md)
 - [Event Schemas](docs/event-schemas.md)
 - [Extraction Service](docs/extraction.md)
-- [Continuous Integration](docs/continuous-integration.md)
-- [Answer and Citation Evaluation](docs/answer-final-evaluation.md)
+- [Continuous Integration](docs/sprint2/continuous-integration.md)
+- [Answer and Citation Evaluation](docs/sprint2/answer-final-evaluation.md)
+- [Additional Features Design](docs/additional-features-design.md)
+- [Architectural Decisions](docs/decisions/)
+- [Chunking Evaluation](docs/sprint2/chunking-evaluation.md)
+- [Answer Generation](docs/sprint2/answer-generation.md)
+- [End-to-End Testing](docs/sprint2/end-to-end-testing.md)
+- [E2E Verification Scripts](tests/e2e/)
+- [Sprint 2 Planning](docs/sprint2/sprint-2-plan.md)
+- [Sprint 2 Log](docs/sprint2/sprint-2-log.md)
 
 ## Current Scope
 
-Sprint 1 implements PDF discovery, text extraction, vector indexing, semantic retrieval and RAG-based question answering.
+Sprint 2 extends the original RAG pipeline with:
 
-Current limitations include basic word-based chunking, vector-only retrieval and citation quality that may vary depending on the retrieved excerpts. Further improvements are planned for subsequent development.
+- Asynchronous document discovery and extraction failure handling.
+- Sentence-aware and token-limited chunking.
+- Hybrid search using dense retrieval and BM25.
+- Grounded answer generation with validated citation references.
+- User authentication and private conversation history.
+- A responsive web frontend.
+- Automated testing and CI quality gates.
+
+## Known Limitations
+
+- Some citations may be semantically imprecise.
+- ChunksIndexed currently has no downstream consumer.
+- Conversation history is stored but is not used as additional LLM context.
+- Document availability and OpenRouter availability remain external dependencies.
 
 ### Migrating an existing Sprint 1 installation
 

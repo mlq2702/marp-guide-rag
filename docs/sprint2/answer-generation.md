@@ -95,7 +95,7 @@ health checks, endpoint behaviour, citation validation,
 deduplication, fallback and LLM request construction.
 
 Exploratory results:
-[Chat smoke results](../tests/evaluation/chat-smoke-results.json).
+[Chat smoke results](../../tests/evaluation/chat-smoke-results.json).
 
 Fixed-model smoke results:
 
@@ -106,7 +106,7 @@ Fixed-model smoke results:
 | Out-of-scope question | Pass | 0 | 1.50 s |
 
 Raw results:
-[Fixed-model smoke results](../tests/evaluation/chat-fixed-model-smoke.json).
+[Fixed-model smoke results](../../tests/evaluation/chat-fixed-model-smoke.json).
 
 Logs confirmed that the selected model processed all three
 successful requests.
@@ -134,5 +134,8 @@ guarantee deterministic responses.
 
 The smoke tests are preliminary functional verification,
 not evidence of achieving the final 90% citation accuracy
-requirement. This will be assessed separately using an
-independent question catalogue.
+requirement. 
+
+See [Final Answer Evaluation](answer-final-evaluation.md)
+for the independent evaluation results and citation accuracy
+limitations.

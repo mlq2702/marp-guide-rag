@@ -15,8 +15,7 @@ When Ingestion finds a document, it sends a `DocumentDiscovered` event to the qu
 
     -  only this service reads and writes the database. Other services go through the REST API. Why SQLite and not PostgreSQL or JSON files is explained in [ADR-004](decisions/ADR-004-extraction-data-storage.md). The tables are created in [`db.py`](../services/extraction/db.py)
 
-- If RabbitMQ isn't reachable, the service waits 5 seconds and tries again and if a message fails, for example because the download doesn't work, it goes back to the queue once. If it fails a second time, we drop it and log the error.
-
+- If RabbitMQ isn't reachable, the service waits 5 seconds and tries again and if a message fails, for example because the download doesn't work, it goes back to the queue once. If processing a DocumentDiscovered event fails again, Extraction publishes DocumentExtractionFailed and acknowledges the original message. If publishing the failure event also fails, the original message is requeued.
 - one known weak spot is if the service crashes after saving a version but before publishing `DocumentExtracted`, that event won't be sent again, because the retried message finds the version already stored. A "published" flag per version would fix it, but we haven't built that. The retry logic is in [`consumer.py`](../services/extraction/consumer.py).
 
 - To run the tests go to `services/extraction`, create a virtual environment, run `pip install -r requirements.txt`, then `pytest -v`. The tests are in [`services/extraction/tests/`](../services/extraction/tests/).

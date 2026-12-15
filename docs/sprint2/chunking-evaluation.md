@@ -76,12 +76,12 @@ the correctness of the generated answers.
 
 ## Related files
 
-- [Chunking audit](../scripts/audit_chunking.py)
-- [Retrieval evaluation](../scripts/evaluate_retrieval.py)
-- [Original catalogue](../tests/evaluation/test_catalogue.json)
-- [Revised catalogue](../tests/evaluation/test_catalogue_v2.json)
-- [Token-aware chunking](../services/indexing/token_chunking.py)
-- [Sentence-aware chunking](../services/indexing/sentence_chunking.py)
+- [Chunking audit](../../scripts/audit_chunking.py)
+- [Retrieval evaluation](../../scripts/evaluate_retrieval.py)
+- [Original catalogue](../../tests/evaluation/test_catalogue.json)
+- [Revised catalogue](../../tests/evaluation/test_catalogue_v2.json)
+- [Token-aware chunking](../../services/indexing/token_chunking.py)
+- [Sentence-aware chunking](../../services/indexing/sentence_chunking.py)
 
 ## Hybrid Search Evaluation
 
@@ -150,7 +150,7 @@ The hybrid retrieval experiment can be executed using `scripts/evaluate_retrieva
 
 The isolated Qdrant instance defined in `docker-compose.test.yml` must be running on port 16333.
 
-A summary of the measured results is available in [Hybrid Retrieval Results](../tests/evaluation/hybrid-retrieval-summary.json).
+A summary of the measured results is available in [Hybrid Retrieval Results](../../tests/evaluation/hybrid-retrieval-summary.json).
 
 ### Related implementation commits
 
@@ -188,4 +188,4 @@ context.
 The default Retrieval API parameters remain unchanged.
 
 Experimental results:
-[Top K Evaluation](../tests/evaluation/top-k-evaluation.json).
+[Top K Evaluation](../../tests/evaluation/top-k-evaluation.json).

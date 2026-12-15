@@ -1,0 +1,21 @@
+﻿Unauthenticated chat: HTTP 401
+User A registration: HTTP 201
+User B registration: HTTP 201
+User A login: HTTP 200
+User A identity: HTTP 200
+User B login: HTTP 200
+User B identity: HTTP 200
+Authenticated Chat request: HTTP 200
+
+Answer: Full-time undergraduate programmes are applied for through the Universities and Colleges Admissions Service (UCAS) and are handled by the University’s Admissions Office [1]. Part-time undergraduate study is applied for directly to the Admissions Office [1].
+Citations: [{'title': 'Admissions', 'page_number': 4, 'url': 'https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Admissions.pdf'}]
+Owner accesses conversation: HTTP 200
+Other user accesses conversation: HTTP 404
+Other user writes to conversation: HTTP 404
+User B conversation list: HTTP 200
+User A logout: HTTP 200
+Logged-out session: HTTP 401
+Reuse invalidated session token: HTTP 401
+User B logout: HTTP 200
+
+ALL AUTHENTICATION AND ISOLATION CHECKS PASSED
