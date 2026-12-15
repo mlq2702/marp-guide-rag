@@ -16,7 +16,7 @@
 - pdfplumber: Extracts text from MARP PDF documents.
 
 ## Persistent Storage
-- SQLite: Embedded database used by Ingestion, Extraction and Chat for their respective persistent data.
+- SQLite: Stores document metadata in Ingestion, document versions and pages in Extraction, and user accounts, sessions and conversations in Chat.
 
 ## Indexing and Retrieval
 - Sentence Transformers: Generates document and query embeddings.
@@ -35,8 +35,8 @@
 - Python hashlib: SHA-256 hashing of session tokens.
 
 ## Frontend
-- HTML, CSS and JavaScript: Responsive web interface.
-- Nginx: Static file serving and reverse proxy to Chat.
+- HTML, CSS and JavaScript: Used to build the web interface, handle user authentication and communicate with the Chat API.
+- Nginx: Serves the frontend and forwards API requests to Chat.
 
 ## Infrastructure
 - Docker & Docker Compose: Containerise and orchestrate all all nine containers.

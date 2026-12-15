@@ -37,7 +37,7 @@ This event replaces the previous FastAPI background task. Successful jobs are ac
 
 ## DocumentDiscovered
 
-Publisher: Ingestion 
+Publisher: Ingestion
 
 Consumer: Extraction
 
@@ -139,3 +139,6 @@ Example event:
   }
 }
 ```
+Notes:
+-  The event is published after the initial extraction attempt and one retry have failed. Ingestion consumes the event through the `ingestion.extraction.failed` queue and updates the corresponding document status to `extraction_failed`.
+- Publisher confirmations ensure that the failure event has been successfully published before the original message is acknowledged. If publishing fails, the original message is requeued.

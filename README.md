@@ -105,7 +105,7 @@ The Ingestion API publishes a DocumentDiscoveryRequested event and returns HTTP 
 After triggering document discovery, the documents are processed asynchronously. You can inspect the Indexing service logs using:
 
 ```powershell
-docker compose logs --tail=30 indexing
+docker compose logs --tail=30 ingestion-worker extraction indexing
 ```
 
 To check how many chunks are currently stored in Qdrant:
@@ -130,8 +130,11 @@ Register an account, log in and submit a question.
 
 The interface displays generated answers with clickable document citations and provides access to private conversation history.
 
+Previous conversations remain available in the sidebar after logging out and back in. The frontend also supports smaller screens through a collapsible sidebar.
+
 For authenticated API requests, see [API Contracts](docs/api-contracts.md).
 
+When using the API directly, the client must retain the session cookie received after logging in.
 
 ### Other Interfaces
 
@@ -174,6 +177,14 @@ Sprint 2 extends the original RAG pipeline with:
 - ChunksIndexed currently has no downstream consumer.
 - Conversation history is stored but is not used as additional LLM context.
 - Document availability and OpenRouter availability remain external dependencies.
+
+## Stopping the Application
+
+```bash
+docker compose down
+```
+
+Do not remove the Docker volumes unless you want to reset the stored data.
 
 ### Migrating an existing Sprint 1 installation
 

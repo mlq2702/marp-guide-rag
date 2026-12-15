@@ -359,6 +359,10 @@ Previous messages are not currently passed to the LLM as context.
 Frontend requests must include credentials to allow the
 browser to send and receive session cookies.
 
+The frontend is served through Nginx on port 3000.
+Requests to /auth/*, /chat and /conversations are
+forwarded to the Chat service.
+
 ## SERVICE HEALTH ENDPOINTS
 
 Chat, Retrieval and Indexing expose a readiness endpoint:
