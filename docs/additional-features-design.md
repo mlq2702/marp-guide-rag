@@ -45,6 +45,11 @@ Acceptance criteria:
 Hybrid Search will be implemented within the existing Retrieval
 service without introducing any additional microservices.
 
+The rationale and trade-offs of integrating Authentication
+within Chat rather than introducing an independent service
+are documented in
+[ADR-007](decisions/ADR-007-authentication-service-boundary.md).
+
 ```mermaid
 flowchart TD
     I[Indexing] -->|Store embeddings and text| Q[(Qdrant)]
@@ -335,11 +340,17 @@ container recreation.
 The existing Chat evaluation script has also been updated
 to authenticate before submitting questions.
 
+Subsequent end-to-end verification confirmed authenticated
+Chat requests, conversation isolation, session invalidation
+and frontend integration.
+
+See [End-to-End Testing](sprint2/end-to-end-testing.md) for the
+recorded scenarios and results.
+
 ### I. Current limitations
 
 - Previous conversation messages are stored but are not
   currently provided to the LLM as context.
 - Login rate limiting has not been implemented.
 - HTTPS deployments require secure cookies to be enabled.
-- Full browser integration and end-to-end testing remain
-  pending.
+

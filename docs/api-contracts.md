@@ -189,7 +189,7 @@ Errors:
 422 Unprocessable Content: Invalid or empty message.
 503 Service Unavailable: Retrieval or LLM request failure.
 
-See [Answer Generation](answer-generation.md) for the
+See [Answer Generation](sprint2/answer-generation.md) for the
 generation and citation validation strategy.
 
 
@@ -350,9 +350,18 @@ Errors:
 
 401 Unauthorized: Missing, invalid or expired session.
 404 Not Found: Conversation does not exist or belongs to another user.
+
 All timestamps are stored as Unix timestamps.
-Conversation history stores previous questions and answers. Previous messages are not currently passed to the LLM as context.
-Frontend requests must include credentials to allow the browser to send and receive session cookies. The frontend is served through Nginx on port 3000. Requests to /auth/*, /chat and /conversations are forwarded to the Chat service.
+
+Conversation history stores previous questions and answers.
+Previous messages are not currently passed to the LLM as context.
+
+Frontend requests must include credentials to allow the
+browser to send and receive session cookies.
+
+The frontend is served through Nginx on port 3000.
+Requests to /auth/*, /chat and /conversations are
+forwarded to the Chat service.
 
 ## SERVICE HEALTH ENDPOINTS
 
@@ -404,9 +413,23 @@ Purpose: Check whether the Extraction service is running.
 Request: No body.
 
 Response: 200 OK
-```json
+
 {
   "status": "ok",
   "service": "extraction-service"
 }
-```
+
+## INGESTION SERVICE HEALTH ENDPOINT
+
+GET /health
+
+Purpose: Check whether the Ingestion API is running.
+
+Request: No body.
+
+Response: 200 OK
+
+{"status": "ok"}
+
+This endpoint does not verify RabbitMQ connectivity
+or Ingestion Worker availability.

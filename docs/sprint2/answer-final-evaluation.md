@@ -47,8 +47,8 @@ and whether the cited material supports the generated claims.
 
 Raw results:
 
-- [Run 01 - Top 10](../tests/evaluation/final-evaluation-run-01.json)
-- [Run 02 - Top 20](../tests/evaluation/final-evaluation-run-02.json)
+- [Run 01 - Top 10](../../tests/evaluation/final-evaluation-run-01.json)
+- [Run 02 - Top 20](../../tests/evaluation/final-evaluation-run-02.json)
 
 ## Failure Analysis
 
@@ -129,7 +129,14 @@ Only one execution was performed for each retrieval limit.
 LLM variability and external provider latency may have
 influenced the comparative results.
 
-This evaluation verifies the question-answering pipeline
-using Chat, Retrieval, Qdrant and OpenRouter. Full system
-integration, including Authentication and Frontend, requires
-separate verification.
+These experiments were conducted before Authentication and
+Frontend were integrated into the system.
+
+The evaluation script (`scripts/evaluate_chat.py`) was
+subsequently adapted to authenticate before sending questions
+and log out after completing the evaluation.
+
+The original evaluation results remain unchanged.
+
+Full system integration was verified separately, as documented
+in [End-to-End Testing](end-to-end-testing.md).
