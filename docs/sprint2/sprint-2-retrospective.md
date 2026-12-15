@@ -44,10 +44,11 @@ Regarding teamwork, I would encourage earlier discussions about changes to share
 ## Nazly
 
 ### What went well?
+In comparison to Sprint 1, I had more time to improve and test the Extraction service instead of focusing on its functionality in isolation from the rest of the implementations.  I was also happy with how the frontend turned out since I already have some experience with HTML, CSS, and JavaScript. I could spend more time connecting the frontend to the other services. It was nice to finally see everyone's work come together through one interface. Additionally, I think we made better use of GitHub and reviewing each other's work compared to Sprint 1. 
 
 
 ### What did not go so well?
-
+There were a few problems I ran into when connecting the frontend and the backend. Some of these could've been avoided if we had started putting everything together earlier. I also underestimated how much time it would take to get everything working together in unison. A lot of my work ended up being concentrated towards the end of the sprint, which left me with less time to make any additional features I wanted as an extra. 
 
 ### What would we do differently?
-
+I'd start to connect the frontend to other services earlier so that we have more time to identify and fix the problem. I would always make sure my branch is updated regularly. There'd be automated tests instead of testing everything manually. Lastly, I would update my issues and documentation as soon as I finish a task besides leaving it all until im done with everything 
