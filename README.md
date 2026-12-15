@@ -1,74 +1,98 @@
-
 # MARP-Guide
+
 [![CI Pipeline](https://github.com/mlq2702/marp-guide-rag/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/mlq2702/marp-guide-rag/actions/workflows/ci.yml)
 
 MARP-Guide is a Retrieval-Augmented Generation (RAG) chatbot designed to help students find information in Lancaster University's Manual of Academic Regulations and Procedures (MARP).
 
-The system processes official PDF documents and allows users to ask questions in natural language. Answers are generated using relevant document excerpts and include citations to their sources (high precision for the citations is still on the works).
+The system processes official PDF documents and allows users to ask questions through a web interface. Answers are generated using relevant document excerpts and include citations to the original PDFs. Users can also create an account and access their previous conversations.
+Users can create an account, log in and access their previous conversations.
 
 ## Architecture
 
-MARP-Guide follows a microservices and event-driven architecture, consisting of five Python services supported by RabbitMQ and Qdrant.
+MARP-Guide follows a microservices and event-driven architecture, consisting of five Python services supported by RabbitMQ and Qdrant. The frontend is served through Nginx.
 
 ```mermaid
 flowchart LR
+    USER["User"] --> FRONT["Frontend / Nginx"]
+    FRONT --> CHAT["Chat"]
     ING["Ingestion"] --> MQ["RabbitMQ"]
     MQ --> EXT["Extraction"]
     EXT --> MQ
+    MQ --> ING
     MQ --> IDX["Indexing"]
     IDX --> Q[("Qdrant")]
-
-    CHAT["Chat"] --> RET["Retrieval"]
+    CHAT --> RET["Retrieval"]
     RET --> Q
     CHAT --> LLM["OpenRouter"]
+    CHAT --> DB[("Chat SQLite")]
 ```
 
 Document discovery, extraction and indexing happen asynchronously through RabbitMQ.
-When users submit questions, Chat communicates with Retrieval to obtain relevant document chunks before requesting an answer from OpenRouter.
+
+When a user submits a question, the frontend forwards the request to Chat through Nginx. Chat communicates with Retrieval to find relevant document chunks before requesting an answer from OpenRouter.
 
 For more details, see [Architecture Overview](docs/architecture-overview.md).
 
 ## Technology Stack
 
-- **Python 3.11 and FastAPI:** Microservices and REST APIs.
-- **RabbitMQ:** Event-driven communication between services.
-- **SQLite:** Storage for extracted document data.
+- **Python and FastAPI:** Backend services and REST APIs.
+- **RabbitMQ:** Communication between services through events.
+- **SQLite:** Document storage, user accounts, sessions and conversations.
 - **Sentence Transformers and MiniLM:** Text embeddings.
 - **Qdrant:** Vector storage and similarity search.
-- **OpenRouter:** LLM-based answer generation.
-- **Docker and Docker Compose:** Containerisation and orchestration.
+- **BM25:** Lexical search.
+- **OpenRouter:** Answer generation.
+- **HTML, CSS and JavaScript:** Frontend.
+- **Nginx:** Web server and reverse proxy.
+- **Docker and Docker Compose:** Running the services.
+- **pytest:** Automated testing.
+- **GitHub Actions:** Continuous integration.
+- **HTML, CSS and JavaScript:** Web interface.
+- **Nginx:** Serves the frontend and forwards requests to Chat.
+- **BM25:** Lexical search used alongside vector search.
 
-For the complete list, see [Technology Stack](docs/tech-stack.md).
-
-
-### Requirements to run
+## Requirements to run
 
 - Docker Desktop with Docker Compose
 - An OpenRouter API key
-- Internet access for downloading documents, the embedding model and generating answers
+- Internet access
+- Enough disk space for the Docker images and document storage
 
-### Setup
+## Setup
 
 **1. Clone the repository:**
 
 ```bash
-git clone <REPOSITORY_URL>
+git clone https://github.com/mlq2702/marp-guide-rag.git
 cd marp-guide-rag
+git checkout develop
 ```
 
 **2. Create your environment file:**
 
 Copy `.env.example` to `.env`.
 
+On macOS/Linux:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell:
+
 ```powershell
 Copy-Item .env.example .env
 ```
 
-This creates a new `.env` file containing a copy of `.env.example`.
+```powershell
+cp .env.example .env
+```
 
-Open the newly created `.env` file and replace `YOUR_OPENROUTER_API_KEY` with your own OpenRouter API key. The RabbitMQ credentials are already configured for the local demonstration environment.
+Open `.env` and replace `YOUR_OPENROUTER_API_KEY` with your own API key. Keep the model specified in `.env.example`.
 
-Reminder: do not commit `.env`, as it contains your private API key.
+The RabbitMQ credentials are already configured for local use.
+
+Do not commit `.env` as it contains your private API key.
 
 **3. Start the application:**
 
@@ -76,7 +100,7 @@ Reminder: do not commit `.env`, as it contains your private API key.
 docker compose up -d --build
 ```
 
-Docker Compose starts the five microservices, RabbitMQ and Qdrant. The initial build may take longer (In our initial local testing it took 17 min) because machine learning dependencies and the embedding model must be downloaded.
+The first build may take a while because the dependencies and embedding model need to be downloaded.
 
 **4. Check container status:**
 
@@ -84,111 +108,142 @@ Docker Compose starts the five microservices, RabbitMQ and Qdrant. The initial b
 docker compose ps
 ```
 
-All seven containers should be running. Indexing operates as a background worker rather than exposing a REST API.
+All nine containers should be running:
+- Ingestion
+- Ingestion worker
+- Extraction
+- Indexing
+- Retrieval
+- Chat
+- Frontend
+- RabbitMQ
+- Qdrant
 
-## API Usage
-notes:
-The following examples use Windows PowerShell. The API endpoints are accessible through `localhost` because Docker Compose exposes the services' ports to the host machine.
+Indexing runs as a background worker rather than exposing a REST API.
 
+## Document Discovery and Indexing
 
 ### 1. Discover MARP Documents
 
-Trigger document discovery through the Ingestion service:
+Before using the chatbot for the first time, trigger document discovery.
+
+On macOS/Linux:
+
+```bash
+curl -X POST http://localhost:8004/documents/discover
+```
+
+On Windows PowerShell:
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri "http://localhost:8004/documents/discover"
 ```
 
-Ingestion publishes document discovery events. Extraction and Indexing then process the documents asynchronously.
+The documents are then downloaded, extracted and indexed asynchronously.
 
 ### 2. Monitor Document Indexing
+To check the progress:
 
-After triggering document discovery, the documents are processed asynchronously. You can inspect the Indexing service logs using:
-
-```powershell
-docker compose logs --tail=30 indexing
+```bash
+docker compose logs --tail=30 ingestion-worker extraction indexing
 ```
 
-To check how many chunks are currently stored in Qdrant:
+To check the number of chunks stored in Qdrant:
+
+On macOS/Linux:
+
+```bash
+curl http://localhost:6333/collections/marp_chunks_v2
+```
+
+On Windows PowerShell:
 
 ```powershell
 (Invoke-RestMethod "http://127.0.0.1:6333/collections/marp_chunks_v2").result.points_count
 ```
 
-Wait until document processing has completed before submitting questions. The number of stored chunks may vary depending on the documents discovered.
+Wait until indexing has completed before asking questions. Otherwise, the chatbot may not have enough information to generate an answer.
 
+## Using the Chatbot
+Once the documents have been indexed, open http://localhost:3000 in your browser.
 
-### 3. Ask the Chatbot
+You will need to register an account before using the chatbot. After logging in you can ask questions, open the cited PDF pages and start new conversations. Previous conversations are saved and can be accessed from the sidebar, even after logging out and back in.
 
-Send a question to the Chat service:
+Conversation history is saved per user and remains available after logging in again.
 
-```powershell
-$body = @{
-    message = "Under what circumstances can a student submit an academic appeal?"
-} | ConvertTo-Json
+The frontend also supports smaller screens through a collapsible sidebar.
 
-Invoke-RestMethod -Method Post `
-    -Uri "http://localhost:8002/chat" `
-    -ContentType "application/json" `
-    -Body $body
-```
+## API Usage
+The REST endpoints are accessible through localhost.
 
-The response contains an LLM-generated answer and citations referencing the retrieved MARP documents.
+The Chat and conversation endpoints require authentication. When using the API directly, the client must retain the session cookie received after logging in.
+
+See [API Contracts](docs/api-contracts.md) for the available endpoints and request and response examples.
 
 ### Other Interfaces
-
+- **Web interface:** http://localhost:3000
 - **RabbitMQ Management:** http://localhost:15672
 - **Qdrant:** http://localhost:6333/dashboard
 - **Chat API documentation:** http://localhost:8002/docs
 - **Retrieval API documentation:** http://localhost:8001/docs
+- **Extraction API documentation:** http://localhost:8003/docs
+- **Ingestion API documentation:** http://localhost:8004/docs
+
+## Changes Since Assessment 1
+Sprint 1 focused on document discovery, extraction, indexing, semantic retrieval and basic RAG-based question answering.
+During Sprint 2, we added:
+
+- Queued document discovery through RabbitMQ.
+- Improved Extraction tests and database integrity.
+- Extraction failure handling through DocumentExtractionFailed.
+- Sentence-aware and token-aware chunking.
+- Hybrid search using vector search and BM25.
+- Improvements to answer generation and citations.
+- User authentication and session management.
+- Private conversation history.
+- A responsive web frontend.
+- Additional automated tests and CI checks.
+
+Our selected additional features are:
+
+- Tier 1: User Authentication and Session Management.
+- Tier 2: Hybrid Search.
+
+## Current Limitations
+The quality of the answers depends on the retrieved document excerpts and the LLM. Users should still check the original MARP documents when using the chatbot.
+Answer generation also depends on the availability of OpenRouter.
+The ChunksIndexed event currently has no consumer.
 
 ## Additional Documentation
 
+- [Architecture Overview](docs/architecture-overview.md)
+- [Technology Stack](docs/tech-stack.md)
 - [API Contracts](docs/api-contracts.md)
 - [Event Schemas](docs/event-schemas.md)
 - [Extraction Service](docs/extraction.md)
+- [Additional Features Design](docs/additional-features-design.md)
 - [Continuous Integration](docs/continuous-integration.md)
 - [Answer and Citation Evaluation](docs/answer-final-evaluation.md)
+- [Sprint 2 Plan](docs/sprint-2-plan.md)
+- [Sprint 2 Log](docs/sprint-2-log.md)
 
-## Current Scope
+## Stopping the Application
 
-Sprint 1 implements PDF discovery, text extraction, vector indexing, semantic retrieval and RAG-based question answering.
-
-Current limitations include basic word-based chunking, vector-only retrieval and citation quality that may vary depending on the retrieved excerpts. Further improvements are planned for subsequent development.
-
-### Migrating an existing Sprint 1 installation
-
-Sprint 2 introduces sentence-aware chunking and uses the
-`marp_chunks_v2` Qdrant collection.
-
-For an existing installation containing the original `marp_chunks`
-collection, the documents must be reindexed before starting the
-updated Indexing and Retrieval services.
-
-Stop the existing application services before performing the migration to prevent concurrent indexing operations.
-
-With the required Python dependencies installed, start only
-the existing Qdrant and Extraction infrastructure:
-
-```powershell
-docker compose up -d --no-build qdrant extraction
+```bash
+docker compose down
 ```
 
-Once both services are available, execute:
+Do not remove the Docker volumes unless you want to reset the stored data.
 
-```powershell
-python scripts/reindex_documents.py
-```
+## Migrating an existing Sprint 1 installation
 
-The script retrieves existing document versions from Extraction,
-reuses the current Indexing pipeline and stores the resulting
-chunks in the new collection.
+Sprint 2 introduces sentence-aware chunking and uses the `marp_chunks_v2` Qdrant collection.
 
-The original collection is preserved. The script refuses to
-overwrite an existing target collection.
+For an existing installation containing the original `marp_chunks` collection, the documents must be reindexed before starting the
+updated Indexing and Retrieval services.Stop the existing application services before performing the migration to prevent concurrent indexing operations.
+The script retrieves existing document versions from Extraction, reuses the current Indexing pipeline and stores the resulting
+chunks in the new collection. The original collection is preserved. The script refuses to overwrite an existing target collection.
 
-If the migration fails, inspect the partially created collection
-before attempting recovery.
+If the migration fails, inspect the partially created collection before attempting recovery.
 
-Fresh installations do not require this migration. Their documents
-are indexed through the normal event-driven pipeline.
+Fresh installations do not require this migration. Their documents are indexed through the normal event-driven pipeline.

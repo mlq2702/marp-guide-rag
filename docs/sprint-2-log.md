@@ -405,3 +405,77 @@ Related issues:
 - #19 - Authentication design
 - #28 - Extend Event-Driven Architecture to 5+ Events
 - #35 - Implement user authentication (progress made)
+
+
+## 10 December 2026
+
+### Nazly
+
+I worked on reviewing and improving the existing Extraction service. I corrected the PDF test fixture and
+pytest configuration and added a test to verify the database behaviour when storing empty pages.
+
+## 11 December 2026
+
+I enabled foreign key enforcement in SQLite and added corresponding tests to verify database integrity. I also extended the automated test coverage to include PDF downloading, extraction and blank
+PDF pages. I then updated the Extraction health endpoint documentation. These improvements were reviewed and merged into develop through PR #51.
+
+I worked on extending the event-driven architecture by introducing DocumentExtractionFailed. I implemented retry handling within the Extraction consumer and
+ added a corresponding consumer within Ingestion to update the document status when extraction fails.
+
+
+##12 December 2026
+
+I configured the RabbitMQ routing key and queue, updated the event schemas and added three automated tests covering extraction failure handling.
+
+#### Issues encountered
+
+While extending the Extraction test suite, I encountered issues with the existing PDF test fixture and pytest configuration. I corrected both before
+continuing with the additional tests. Another issue was preventing failed extraction operations from being continuously requeued. I addressed this by using RabbitMQ's redelivery information to
+distinguish between the initial attempt and a repeated failure.
+
+I also implemented publisher confirmations to ensure that the original message was acknowledged only after the failure event had been successfully published.
+
+## 13 December 2026
+
+All 28 Extraction automated tests have passed locally.
+
+Docker testing confirmed that a failed document download resulted in a retry followed by the publication of DocumentExtractionFailed. The event was
+successfully consumed by Ingestion, and the corresponding document status was updated in the SQLite database.
+Both implementations have been integrated into develop through PR #51 and PR #55. The next step is to design and implement the frontend and integrate it with the existing backend services.
+
+Related issues:
+
+#49 - Extraction service improvements
+#52 - Implement DocumentExtractionFailed event
+#28 - Extend Event-Driven Architecture to 5+ Events
+
+
+## 14 December 2026
+
+Initially, I worked on designing and implementing the frontend using HTML, CSS and JavaScript. These technologies were selected to keep the frontend lightweight and avoid
+unnecessary framework dependencies.
+
+I implemented the authentication interface, including registration, login, logout and session persistence, alongside integration with the existing authentication endpoints. I implemented the chat
+interface, including suggested questions, new conversations, conversation history and AI-generated answers with clickable citations. I also added loading indicators, error handling and a
+responsive layout with a collapsible sidebar for mobile devices. Then, I configured Nginx as a reverse proxy for communication with the Chat service and integrated the frontend into Docker Compose.
+I incorporated Lancaster University branding and manually tested the frontend against the integrated backend services.
+
+#### Issues encountered
+
+Initially, authentication requests returned HTTP 404. After investigating the available endpoints within the Chat service, I realised that my frontend branch did not contain the
+latest authentication implementation. I resolved this by merging develop into my branch and rebuilding the Docker containers.
+
+Another issue occurred when the chatbot consistently returned insufficient-evidence responses. After checking the Retrieval logs and Qdrant collection, I discovered that
+no documents had been indexed in my local environment. I triggered document discovery and verified that 987 chunks had been indexed. the Chat service returned HTTP 503 despite successfully retrieving chunks. Further investigation revealed that OpenRouter was rejecting the configured API key with HTTP 401. I resolved this by configuring a valid local API key and using the same model configuration as the rest of the team.
+
+
+The frontend has been successfully integrated with the authentication and question-answering services.
+Manual testing confirmed that registration, login, logout, session persistence, conversation history and answer generation worked as expected.
+
+Citation links were also verified to open the corresponding PDF pages, and the responsive layout was tested using browser developer tools. The frontend has been reviewed, approved and merge into develop through PR #58.
+
+Full system integration testing and final documentation remain pending.
+
+Related issues:
+
+- #29 - End-to-End Testing

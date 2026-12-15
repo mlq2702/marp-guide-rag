@@ -14,11 +14,44 @@ When Ingestion finds a document, it sends a `DocumentDiscovered` event to the qu
     - It has two tables: `document_versions` (one row per version) and `pages` (one row per page). A version is identified by the document ID plus the content hash. Page numbers start at 1 and match the PDF page. We store the text as extracted, including the page header that repeats on every page
 
     -  only this service reads and writes the database. Other services go through the REST API. Why SQLite and not PostgreSQL or JSON files is explained in [ADR-004](decisions/ADR-004-extraction-data-storage.md). The tables are created in [`db.py`](../services/extraction/db.py)
+    - Foreign key enforcement is enabled in SQLite to maintain referential integrity between document versions and their associated pages.
+- If RabbitMQ isn't reachable, the service waits 5 seconds and tries again. If an extraction operation fails, for example because the PDF download fails, the message is requeued once
 
-- If RabbitMQ isn't reachable, the service waits 5 seconds and tries again and if a message fails, for example because the download doesn't work, it goes back to the queue once. If it fails a second time, we drop it and log the error.
+  - If the operation fails again, the service publishes a `DocumentExtractionFailed` event using the routing key `document.extraction.failed`.
+
+  - Ingestion consumes this event through the `ingestion.extraction.failed` queue and updates the corresponding document status to `extraction_failed`.
+
+  - Publisher confirmations are used to ensure that the failure event has been successfully published before acknowledging the original message. If publishing fails,the original message is requeued
+
+  - The event structure is documented in [event-schemas.md](event-schemas.md)
 
 - one known weak spot is if the service crashes after saving a version but before publishing `DocumentExtracted`, that event won't be sent again, because the retried message finds the version already stored. A "published" flag per version would fix it, but we haven't built that. The retry logic is in [`consumer.py`](../services/extraction/consumer.py).
 
-- To run the tests go to `services/extraction`, create a virtual environment, run `pip install -r requirements.txt`, then `pytest -v`. The tests are in [`services/extraction/tests/`](../services/extraction/tests/).
+- The Extraction service has 28 automated tests covering:
+    - Document version and page storage.
+    - Duplicate document handling.
+    - SQLite foreign key enforcement.
+    - PDF downloading and text extraction.
+    - Empty and blank PDF pages.
+    - Health and document retrieval endpoints.
+    - Extraction failure handling and event publishing.
+
+To run the tests locally:
+
+```bash
+cd services/extraction
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest -v
+```
+
+The tests are located in
+[services/extraction/tests/](../services/extraction/tests/).
+
+The extraction failure event was also manually verified
+through Docker and RabbitMQ by simulating a failed PDF
+download and confirming that Ingestion updated the
+corresponding document status to `extraction_failed`.
 
 - The technologies used listed in [`tech-stack.md`](tech-stack.md).

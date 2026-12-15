@@ -45,7 +45,7 @@ The remaining work will mainly consist of addressing issues identified during te
 |---|---|
 | Marco | Hybrid Search and RAG evaluation |
 | Moustafa | Authentication and session management |
-| Nazly | Frontend implementation |
+| Nazly | Frontend implementation, Extraction reliability and extraction failure handling |
 | All members | Service-specific testing, integration, documentation and code reviews, CI coordination |
 
 Responsibilities may be adjusted depending on the progress of each team member. Each team member will remain responsible for maintaining, improving and testing their respective services from Sprint 1.
