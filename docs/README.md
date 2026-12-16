@@ -33,6 +33,7 @@ This directory contains the technical documentation and Scrum artefacts for the 
 - [Sprint 1 Log](sprint-log.md)
 - [Sprint 1 Retrospective](retrospectives/sprint-1-retrospective.md)
 - [Sprint 2 Planning](sprint2/sprint-2-plan.md)
+- [Sprint 2 Backlog](sprint2/sprint-2-backlog.tsv)
 - [Sprint 2 Log](sprint2/sprint-2-log.md)
 - [Sprint 2 Review](sprint2/sprint-2-review.md)
 - [Sprint 2 Retrospective](sprint2/sprint-2-retrospective.md)
