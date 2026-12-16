@@ -34,12 +34,15 @@ Regarding teamwork, I would encourage earlier discussions about changes to share
 
 ### What went well?
 
+Compared to Sprint 1, I was able to contribute more to the implementation and testing of the system. I simplified the ingestion service, improved event handling through RabbitMQ and implemented user authentication. I was also happy that my changes were successfully integrated with the rest of the system and that all local tests passed
 
 ### What did not go so well?
 
+A considerable amount of my work was completed towards the end of the sprint. Introducing authentication also affected some existing Chat tests, which required additional changes during integration.
 
 ### What would we do differently?
 
+I would start implementation and integration earlier, make more frequent commits and communicate changes affecting other services sooner. I would also update GitHub issues and documentation more regularly throughout the sprint.
 
 ## Nazly
 
