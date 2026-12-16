@@ -9,6 +9,12 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
       - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
       - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_connectivity"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
   #extraction service
   extraction:
     build: ./services/extraction
@@ -47,6 +53,12 @@ services:
       QDRANT_URL: http://qdrant:6333
     ports:
       - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
   #retrieval API
   chat:
     build: ./services/chat
@@ -56,14 +68,31 @@ services:
       RETRIEVAL_BASE_URL: http://retrieval:8000
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?OpenRouter API key is required}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL}
+      AUTH_DB_PATH: /app/data/auth.db
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_ALLOWED_ORIGINS: ${AUTH_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173,http://localhost:8002,http://127.0.0.1:8002}
+    volumes:
+      - chat_data:/app/data
     ports:
       - "127.0.0.1:8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
   # Ingestion API
   ingestion:
     build:
       context: ./services/ingestion
     ports:
       - "127.0.0.1:8004:8000" #port to access ingestion API
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
 
       #rabbitMQ connection settings
     environment:
@@ -82,12 +111,38 @@ services:
       - rabbitmq
     restart: unless-stopped #restarts the service if it's stopped
 
+  # Ingestion discovery worker
+  ingestion-worker:
+    build:
+      context: ./services/ingestion
+    command: ["python", "-u", "consumer.py"]
+
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: marp_app
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?RabbitMQ password is required}
+      RABBITMQ_VHOST: /
+
+    volumes:
+      - ingestion_data:/app/data
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+    restart: unless-stopped
+
   indexing:
     build: ./services/indexing
     depends_on:
-      - rabbitmq
-      - qdrant
-      - extraction
+      rabbitmq:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      extraction:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
@@ -96,6 +151,20 @@ services:
       RABBITMQ_VHOST: /
       QDRANT_URL: http://qdrant:6333
       EXTRACTION_BASE_URL: http://extraction:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+  # Frontend web application
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - chat
+    restart: unless-stopped
 
 #Persistent docker volumes
 volumes:
@@ -103,3 +172,4 @@ volumes:
   qdrant_data:
   extraction_data:
   ingestion_data:
+  chat_data:

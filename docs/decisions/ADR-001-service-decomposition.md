@@ -1,6 +1,9 @@
 ADR-001: Microservices Decomposition
 
-STATUS: Accepted 
+STATUS: Accepted (partially superseded by ADR-007)
+NOTE: The Authentication service boundary described in this
+ADR was revised during Sprint 2. See
+[ADR-007](ADR-007-authentication-service-boundary.md).
 
 CONTEXT: Initial architectural decisions regarding the microservices in this project. Mainly how the microservices will be divided and their high-level responsibilities.
 

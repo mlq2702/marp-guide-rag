@@ -11,7 +11,12 @@ RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD")
 RABBITMQ_VHOST = os.getenv("RABBITMQ_VHOST", "/")
 
 EXCHANGE = "marp.events"
-ROUTING_KEY = "document.discovered"
+
+# routing key for each supported event
+ROUTING_KEYS = {
+    "DocumentDiscovered": "document.discovered",
+    "DocumentDiscoveryRequested": "discovery.requested"
+}
 
 
 def build_document_discovered_event(document_id, title, url):
@@ -30,7 +35,27 @@ def build_document_discovered_event(document_id, title, url):
     return event
 
 
+# create an event when discovery is requested
+def build_discovery_requested_event(job_id):
+    return {
+        "eventType": "DocumentDiscoveryRequested",
+        "eventId": str(uuid4()),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "source": "ingestion",
+        "version": 1,
+        "payload": {
+            "job_id": job_id
+        }
+    }
+
+
 def publish_event(event):
+    # select the routing key based on the event type
+    routing_key = ROUTING_KEYS.get(event["eventType"])
+
+    if routing_key is None:
+        raise ValueError("Unsupported event type")
+
     if not RABBITMQ_PASSWORD:
         raise ValueError("RABBITMQ_PASSWORD is not configured")
 
@@ -66,7 +91,7 @@ def publish_event(event):
 
         channel.basic_publish(
             exchange=EXCHANGE,
-            routing_key=ROUTING_KEY,
+            routing_key=routing_key,
             body=message,
             properties=pika.BasicProperties(
                 content_type="application/json",
@@ -80,5 +105,3 @@ def publish_event(event):
 
     finally:
         connection.close()
-
-    return event

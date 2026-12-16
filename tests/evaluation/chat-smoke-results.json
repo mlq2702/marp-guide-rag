@@ -1,0 +1,57 @@
+[
+  {
+    "id": "Q01",
+    "question": "What are the grounds for an academic appeal, apart from academic judgement?",
+    "response_time_seconds": 15.76,
+    "response": {
+      "answer": "The grounds for an academic appeal, apart from academic judgement, are:\n\n- Failure to qualify to proceed to the next stage of the degree programme (AA 1.5(a)) [1]  \n- Failure to qualify for the award of the degree for which the student was registered (AA 1.5(b)) [1]  \n- A request to challenge, on procedural grounds, the class of degree to be awarded (AA 1.5(c)) [2]  \n- Being judged by an appropriate University body to have committed academic malpractice (AA 1.5(d)) [2]  \n- Material administrative error or irregularity in the conduct of assessment that adversely affected the student’s performance and results (AA 1.6(a)) [2]  \n- Significant exceptional circumstances that adversely affected the student’s performance and results (AA 1.6(b)) [2]  \n- Unfair treatment or discrimination, outside the exercise of academic judgement (AA 1.6(c)) [2]",
+      "citations": [
+        {
+          "title": "Academic Appeals",
+          "page_number": 3,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        },
+        {
+          "title": "Academic Appeals",
+          "page_number": 4,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q05",
+    "question": "I learned something more than five years before starting my course. Can it still count towards recognition of prior learning?",
+    "response_time_seconds": 6.92,
+    "response": {
+      "answer": "Learning from more than five years before the start of the course can potentially still count towards recognition of prior learning [1]. The MARP 2026-27 Recognition of Prior Learning document is applicable from October 2026 [2].\n\nCredit may only be awarded for learning which has taken place within the five years immediately prior to the start of the course unless the applicant can provide evidence that their learning has continued in a professional or similar context [1]. In such cases the department may choose to set an assessment to test an applicant’s current knowledge [1].",
+      "citations": [
+        {
+          "title": "Recognition of Prior Learning",
+          "page_number": 5,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf"
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page_number": 1,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "Q07",
+    "question": "Under the 2025-26 postgraduate taught assessment regulations, what is the normal maximum number of credits that may be condoned in a Masters programme?",
+    "response_time_seconds": 6.46,
+    "response": {
+      "answer": "Under the 2025-26 regulations, for Masters programmes up to a maximum of **45 credits** should normally be condoned where the mark after all opportunities for reassessment is at least 40% [1]. The number of credits available for condonation may be reduced to 30 if this is approved by the relevant faculty committee [1].",
+      "citations": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page_number": 7,
+          "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,6 @@
+﻿Discovered documents: 18
+Indexed documents: 18
+Total chunks: 987
+Missing documents: set()
+Unexpected documents: set()
+DOCUMENT COMPLETENESS CHECK PASSED

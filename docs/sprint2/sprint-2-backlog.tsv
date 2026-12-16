@@ -1,0 +1,23 @@
+Title	URL	Assignees	Status	Linked pull requests	Sub-issues progress
+Extraction final polish	https://github.com/mlq2702/marp-guide-rag/issues/49	nazlyasaad	Done		
+Sprint 2 Planning and Backlog	https://github.com/mlq2702/marp-guide-rag/issues/18	mlq2702, Moustafariad7, nazlyasaad	Done		
+Sprint 1 Retrospective	https://github.com/mlq2702/marp-guide-rag/issues/17	mlq2702, Moustafariad7, nazlyasaad	Done		
+Implement Service Health Endpoints	https://github.com/mlq2702/marp-guide-rag/issues/21	mlq2702	Done		
+Design Hybrid Search Architecture	https://github.com/mlq2702/marp-guide-rag/issues/20	mlq2702	Done		
+Implement DocumentExtractionFailed event	https://github.com/mlq2702/marp-guide-rag/issues/52	nazlyasaad	Done	https://github.com/mlq2702/marp-guide-rag/pull/55	
+Implement Hybrid Search and Weighted Fusion	https://github.com/mlq2702/marp-guide-rag/issues/26	mlq2702	Done		
+Improve Chunking Strategy and Validate Embedding Token Limits	https://github.com/mlq2702/marp-guide-rag/issues/42	mlq2702	Done		
+Review and simplify Ingestion code	https://github.com/mlq2702/marp-guide-rag/issues/33		Done		
+End-to-End System Testing	https://github.com/mlq2702/marp-guide-rag/issues/29	mlq2702	Done		
+Review the Ingestion outbox and RabbitMQ publishing	https://github.com/mlq2702/marp-guide-rag/issues/34		Done		
+Improve RAG Answer and Citation Generation	https://github.com/mlq2702/marp-guide-rag/issues/27	mlq2702	Done		
+Establish Continuous Integration Pipeline	https://github.com/mlq2702/marp-guide-rag/issues/23	mlq2702, Moustafariad7, nazlyasaad	Done		
+Implement BM25 Sparse Retrieval	https://github.com/mlq2702/marp-guide-rag/issues/25	mlq2702	Done		
+login and logout screens	https://github.com/mlq2702/marp-guide-rag/issues/48	nazlyasaad	Done		
+Chat UI	https://github.com/mlq2702/marp-guide-rag/issues/47	nazlyasaad	Done		
+Test authentication and user sessions	https://github.com/mlq2702/marp-guide-rag/issues/36		Done		
+Improve Service Logging	https://github.com/mlq2702/marp-guide-rag/issues/22	mlq2702, Moustafariad7, nazlyasaad	Done		
+Design User Authentication and Session Management	https://github.com/mlq2702/marp-guide-rag/issues/19	mlq2702, Moustafariad7	Done		
+Extend Event-Driven Architecture to 5+ Events	https://github.com/mlq2702/marp-guide-rag/issues/28	Moustafariad7, nazlyasaad	Done		
+Evaluate RAG Retrieval and Citation Accuracy	https://github.com/mlq2702/marp-guide-rag/issues/30	mlq2702	Done		
+Implement user authentication	https://github.com/mlq2702/marp-guide-rag/issues/35		Done		
